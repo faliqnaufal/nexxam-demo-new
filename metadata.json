@@ -1,0 +1,10 @@
+{
+  "name": "nexxam",
+  "description": "Prepare for IELTS Academic with timed full tests, 50-minute quick tests, and individual skill practice on nexxam.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

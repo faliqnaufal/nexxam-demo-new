@@ -1,11 +1,23 @@
-<div align="center">
+# nexxam
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Latihan IELTS Academic dengan Listening, Reading, Writing, dan Speaking. Ekspor ini berasal dari versi terbit v15.
 
-  <h1>Built with AI Studio</h2>
+## Masukkan ke repo GitHub
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Ekstrak ZIP, lalu salin **isi** hasil ekstrak ke root repositori. Pastikan `index.html`, `style.css`, `audio/`, dan `fonts/` berada pada level yang sama. Commit dan push seperti biasa. Bila menggunakan hosting statis, arahkan folder publikasi ke root yang berisi `index.html`.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Jalankan secara lokal
 
-</div>
+Buka folder hasil ekstrak di VS Code dan gunakan Live Server dari `index.html`, atau jalankan perintah berikut dari folder tersebut:
+
+```sh
+python -m http.server 8000
+```
+
+Lalu buka http://localhost:8000 di browser. Speaking memerlukan izin mikrofon. Browser mengunduh model transkripsi pada pemuatan awal, lalu memproses rekaman di perangkat.
+
+## Jalankan tes penilaian
+
+```sh
+node checks/scoring.test.cjs
+```
