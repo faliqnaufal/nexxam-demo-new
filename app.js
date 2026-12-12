@@ -14,9 +14,9 @@ const sections = {
 };
 const sectionDetail=key=>({
   listening:L('4 recordings · 40 questions','4 rekaman · 40 soal'),
-  reading:L('3 passages · 40 questions','3 bacaan · 40 soal'),
-  writing:L('2 writing tasks','2 tugas menulis'),
-  speaking:L('3 speaking parts','3 bagian berbicara')
+  reading:L('3 passages · 40 questions','3 teks bacaan · 40 soal'),
+  writing:L('2 writing tasks','2 tugas Writing'),
+  speaking:L('3 speaking parts','3 bagian Speaking')
 })[key]||sections[key]?.detail||'';
 const cefrIdNames={
   'A2 Elementary':'A2 Dasar',
@@ -65,8 +65,17 @@ const staticI18n={
   'footer.tagline':()=>L('Independent IELTS Academic practice','Latihan IELTS Academic independen'),
   'footer.guide':()=>L('IELTS scoring guide','Panduan penilaian IELTS')
 };
-function applyTheme(theme){
-  currentTheme=theme==='dark'?'dark':'light';
+let themeSwitchTimer=0;
+function applyTheme(theme,animate=false){
+  const next=theme==='dark'?'dark':'light';
+  const changed=next!==currentTheme;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if(animate&&changed&&!reduced){
+    document.documentElement.classList.add('theme-switching');
+    clearTimeout(themeSwitchTimer);
+    themeSwitchTimer=setTimeout(()=>{document.documentElement.classList.remove('theme-switching');},380);
+  }
+  currentTheme=next;
   try{localStorage.setItem(themeKey,currentTheme);}catch{}
   if(currentTheme==='dark')document.documentElement.dataset.theme='dark';
   else delete document.documentElement.dataset.theme;
@@ -76,7 +85,7 @@ function applyTheme(theme){
   if(toggle){
     const dark=currentTheme==='dark';
     toggle.setAttribute('aria-pressed',String(dark));
-    const label=dark?L('Switch to light mode','Beralih ke mode terang'):L('Switch to dark mode','Beralih ke mode gelap');
+    const label=dark?L('Switch to light mode','Pindah ke mode terang'):L('Switch to dark mode','Pindah ke mode gelap');
     toggle.setAttribute('aria-label',label);
     toggle.setAttribute('title',label);
   }
@@ -115,7 +124,7 @@ function setLanguage(next){
   applyChromeI18n();
   setHeader();
   if(isLiveMediaActive()){
-    showLockNotice(L('Interface language updated. Exam passages and audio stay in English.','Bahasa antarmuka diperbarui. Bacaan dan audio ujian tetap berbahasa Inggris.'));
+    showLockNotice(L('Interface language updated. Exam passages and audio stay in English.','Bahasa tampilan sudah diganti. Soal, bacaan, dan audio ujian tetap pakai bahasa Inggris.'));
     return;
   }
   render();
@@ -279,52 +288,52 @@ function trResultStr(str){
   const exact={
     'Overall IELTS Band':'Band IELTS Keseluruhan',
     'Assessment status':'Status penilaian',
-    'Quick Test estimate':'Estimasi Tes Singkat',
+    'Quick Test estimate':'Estimasi Quick test',
     'Estimated IELTS Band':'Estimasi Band IELTS',
     'IELTS Band':'Band IELTS',
-    'Insufficient evidence':'Bukti belum cukup',
+    'Insufficient evidence':'Belum cukup bukti',
     'Not assessed':'Tidak dinilai',
-    'No answer':'Tidak ada jawaban',
+    'No answer':'Belum dijawab',
     'Recording or transcript unclear':'Rekaman atau transkrip kurang jelas',
-    'Too short to evaluate':'Terlalu singkat untuk dinilai',
-    'Based on 40-question objective scoring mapped to IELTS Band and CEFR.':'Berdasarkan penilaian objektif 40 soal yang dipetakan ke skala Band IELTS dan CEFR.',
-    'System did not detect enough clear audio or text. Not scored as 0.':'Sistem tidak mendeteksi cukup audio atau teks yang jelas. Tidak diberi skor 0.',
-    'Estimated IELTS Band and CEFR based on practice evaluation (practice estimate only).':'Estimasi Band IELTS dan CEFR berdasarkan evaluasi latihan (hanya estimasi latihan).',
-    'Insufficient evidence: no clear Speaking recording was captured.':'Bukti belum cukup: tidak ada rekaman Speaking yang terekam jelas.',
-    'Insufficient evidence: recording or transcript could not be evaluated reliably.':'Bukti belum cukup: rekaman atau transkrip tidak dapat dievaluasi secara andal.',
-    'Estimated IELTS Band and CEFR from prompt relevance, structure, vocabulary fit, and grammar (practice estimate only).':'Estimasi Band IELTS dan CEFR dari relevansi topik, struktur, ketepatan kosakata, dan tata bahasa (hanya estimasi latihan).',
-    'Insufficient evidence: write at least 20 words to receive rubric feedback.':'Bukti belum cukup: tulis minimal 20 kata untuk mendapatkan umpan balik rubrik.',
-    'Estimated IELTS Band and CEFR from your Quick Test section. Complete a 40-question set for a full benchmark.':'Estimasi Band IELTS dan CEFR dari bagian Tes Singkat Anda. Selesaikan paket 40 soal untuk tolok ukur penuh.',
-    'Estimated IELTS Band and CEFR from your completed items.':'Estimasi Band IELTS dan CEFR dari butir soal yang telah Anda kerjakan.',
-    'Try Speaking again in a quiet place with a working microphone so enough clear speech is captured.':'Coba ulangi Speaking di tempat tenang dengan mikrofon yang berfungsi agar ucapan terekam jelas.',
-    'Answer the exact question first before adding personal stories, then back it up with a reason.':'Jawab inti pertanyaan terlebih dahulu sebelum menambah cerita pribadi, lalu dukung dengan alasan.',
-    'Keep all parts of your answer focused on what the question asks and add a concrete example.':'Pastikan seluruh bagian jawaban tetap fokus pada pertanyaan dan sertakan contoh konkret.',
-    'Try answering all three Speaking parts with direct reasons and real examples.':'Coba jawab ketiga bagian Speaking dengan alasan langsung dan contoh nyata.',
-    'Maintain direct topic relevance and expand Part 3 answers with comparisons and examples.':'Pertahankan relevansi langsung dengan topik dan perluas jawaban Part 3 dengan perbandingan serta contoh.',
-    'Use each paragraph to develop one main idea with a reason, comparison, or example.':'Gunakan setiap paragraf untuk mengembangkan satu gagasan utama dengan alasan, perbandingan, atau contoh.',
-    'Address the exact prompt requirements and include relevant supporting details.':'Jawab instruksi soal secara tepat dan sertakan detail pendukung yang relevan.',
-    'This practice test does not assess pronunciation.':'Tes latihan ini tidak menilai pelafalan.',
-    'Submit an answer to get feedback here.':'Kirim jawaban untuk mendapatkan umpan balik di sini.',
-    'Recording or transcript was not clear enough to evaluate this category.':'Rekaman atau transkrip kurang jelas untuk mengevaluasi kriteria ini.',
-    'Answer the question directly, then connect ideas with reasons or examples.':'Jawab pertanyaan secara langsung, lalu hubungkan gagasan dengan alasan atau contoh.',
-    'Answer the question directly, then explain your point or give an example.':'Jawab pertanyaan secara langsung, lalu jelaskan poin Anda atau beri contoh.',
-    'Expand beyond repeating the question with specific reasons and personal or real-world examples.':'Kembangkan jawaban lebih dari sekadar mengulang pertanyaan dengan alasan spesifik dan contoh nyata.',
-    'Choose words and synonyms that match the prompt context rather than generic difficult words.':'Pilih kata dan sinonim yang sesuai konteks pertanyaan alih-alih kata sulit yang kurang tepat.',
-    'Choose words that fit your point and vary wording where it helps.':'Pilih kosakata yang sesuai poin Anda dan variasikan pilihan kata secukupnya.',
-    'Check V1/V2/V3 verb forms for the time context and link ideas cleanly.':'Periksa bentuk kata kerja V1/V2/V3 sesuai konteks waktu dan hubungkan ide dengan rapi.',
-    'Summarize the main trends and compare the most important figures.':'Ringkas tren utama dan bandingkan angka-angka terpenting.',
-    'State your position and support it with a reason and an example.':'Nyatakan posisi Anda dan dukung dengan alasan serta contoh.',
-    'Give each paragraph a main point and connect it to the next.':'Beri setiap paragraf satu pokok bahasan dan hubungkan ke paragraf berikutnya.',
+    'Too short to evaluate':'Jawaban terlalu singkat untuk dinilai',
+    'Based on 40-question objective scoring mapped to IELTS Band and CEFR.':'Berdasarkan skor objektif 40 soal yang dipetakan ke skala Band IELTS dan CEFR.',
+    'System did not detect enough clear audio or text. Not scored as 0.':'Audio atau teks belum cukup jelas terbaca sistem, jadi tidak dihitung 0.',
+    'Estimated IELTS Band and CEFR based on practice evaluation (practice estimate only).':'Estimasi Band IELTS dan CEFR berdasarkan hasil latihan (hanya perkiraan latihan).',
+    'Insufficient evidence: no clear Speaking recording was captured.':'Belum cukup bukti: belum ada rekaman Speaking yang terdengar jelas.',
+    'Insufficient evidence: recording or transcript could not be evaluated reliably.':'Belum cukup bukti: rekaman atau transkrip belum bisa dinilai dengan akurat.',
+    'Estimated IELTS Band and CEFR from prompt relevance, structure, vocabulary fit, and grammar (practice estimate only).':'Estimasi Band IELTS dan CEFR dari relevansi topik, struktur, pilihan kata, dan grammar (hanya perkiraan latihan).',
+    'Insufficient evidence: write at least 20 words to receive rubric feedback.':'Belum cukup bukti: tulis minimal 20 kata untuk mendapat evaluasi.',
+    'Estimated IELTS Band and CEFR from your Quick Test section. Complete a 40-question set for a full benchmark.':'Estimasi Band IELTS dan CEFR dari sesi Quick test. Coba paket 40 soal untuk gambaran yang lebih lengkap.',
+    'Estimated IELTS Band and CEFR from your completed items.':'Estimasi Band IELTS dan CEFR dari soal yang sudah kamu kerjakan.',
+    'Try Speaking again in a quiet place with a working microphone so enough clear speech is captured.':'Coba rekam Speaking lagi di tempat yang lebih tenang agar suaramu terekam jelas.',
+    'Answer the exact question first before adding personal stories, then back it up with a reason.':'Langsung jawab inti pertanyaannya dulu sebelum bercerita, lalu tambahkan alasan.',
+    'Keep all parts of your answer focused on what the question asks and add a concrete example.':'Jaga agar jawabanmu tetap nyambung dengan pertanyaan dan beri contoh nyata.',
+    'Try answering all three Speaking parts with direct reasons and real examples.':'Coba jawab ketiga bagian Speaking dengan alasan yang jelas dan contoh nyata.',
+    'Maintain direct topic relevance and expand Part 3 answers with comparisons and examples.':'Jaga relevansi topik dan kembangkan jawaban Part 3 dengan perbandingan serta contoh.',
+    'Use each paragraph to develop one main idea with a reason, comparison, or example.':'Gunakan tiap paragraf untuk satu ide utama yang didukung alasan, perbandingan, atau contoh.',
+    'Address the exact prompt requirements and include relevant supporting details.':'Jawab sesuai poin yang diminta di soal dan tambahkan detail pendukung yang relevan.',
+    'This practice test does not assess pronunciation.':'Latihan ini tidak menilai pelafalan (pronunciation).',
+    'Submit an answer to get feedback here.':'Kirim jawaban dulu untuk melihat masukan di sini.',
+    'Recording or transcript was not clear enough to evaluate this category.':'Rekaman atau transkrip belum cukup jelas untuk menilai aspek ini.',
+    'Answer the question directly, then connect ideas with reasons or examples.':'Jawab pertanyaannya langsung, lalu sambungkan dengan alasan atau contoh.',
+    'Answer the question directly, then explain your point or give an example.':'Jawab pertanyaannya langsung, lalu jelaskan poinmu atau beri contoh.',
+    'Expand beyond repeating the question with specific reasons and personal or real-world examples.':'Jangan hanya mengulang pertanyaan, kembangkan dengan alasan spesifik dan contoh nyata.',
+    'Choose words and synonyms that match the prompt context rather than generic difficult words.':'Pilih kosakata dan sinonim yang pas dengan konteks, daripada kata sulit yang kurang cocok.',
+    'Choose words that fit your point and vary wording where it helps.':'Pilih kata yang sesuai poinmu dan variasikan seperlunya.',
+    'Check V1/V2/V3 verb forms for the time context and link ideas cleanly.':'Perhatikan bentuk kata kerja (V1/V2/V3) sesuai konteks waktunya dan hubungkan kalimat dengan rapi.',
+    'Summarize the main trends and compare the most important figures.':'Ringkas tren utamanya dan bandingkan angka-angka yang paling menonjol.',
+    'State your position and support it with a reason and an example.':'Sampaikan posisimu dengan jelas lalu dukung dengan alasan dan contoh.',
+    'Give each paragraph a main point and connect it to the next.':'Beri satu ide pokok di tiap paragraf dan hubungkan ke paragraf berikutnya.',
     'on-topic':'sesuai topik',
     'partially on-topic':'sebagian sesuai topik',
     'off-topic':'di luar topik',
-    'insufficient evidence':'bukti belum cukup'
+    'insufficient evidence':'belum cukup bukti'
   };
   if(exact[out])return exact[out];
   out=out.replace(/Estimated IELTS Band/g,'Estimasi Band IELTS')
     .replace(/Estimated band/g,'Estimasi band')
     .replace(/IELTS Band/g,'Band IELTS')
-    .replace(/Insufficient evidence/g,'Bukti belum cukup')
+    .replace(/Insufficient evidence/g,'Belum cukup bukti')
     .replace(/on-topic/g,'sesuai topik')
     .replace(/partially on-topic/g,'sebagian sesuai topik')
     .replace(/off-topic/g,'di luar topik');
@@ -332,9 +341,9 @@ function trResultStr(str){
 }
 function trResultType(type){
   if(!isId()||!type)return type;
-  if(type==='Full Test')return 'Tes Lengkap';
-  if(type==='Quick Test')return 'Tes Singkat';
-  return type.replace('Single Skill','Latihan per Bagian');
+  if(type==='Full Test')return 'Full test';
+  if(type==='Quick Test')return 'Quick test';
+  return type.replace('Single Skill','Latihan per bagian');
 }
 function assessmentDetails(groups){
   if(!groups.length)return '';
@@ -444,14 +453,13 @@ function nexxamScorePlaque(view){
   </div>`;
 }
 const relevanceLabelMap={'on-topic':'On-topic','partially on-topic':'Partially on-topic','off-topic':'Off-topic','insufficient evidence':'Insufficient evidence'};
-const relevanceIdMap={'on-topic':'Sesuai topik','partially on-topic':'Sebagian sesuai topik','off-topic':'Di luar topik','insufficient evidence':'Bukti belum cukup'};
+const relevanceIdMap={'on-topic':'Sesuai topik','partially on-topic':'Sebagian sesuai topik','off-topic':'Di luar topik','insufficient evidence':'Belum cukup bukti'};
 const relevanceClassMap={'on-topic':'is-on-topic','partially on-topic':'is-partial','off-topic':'is-off-topic','insufficient evidence':'is-insufficient'};
 function overview(result){
   if(!result)return `<header class="page-head"><h1>${L('Result Overview','Ringkasan Hasil')}</h1></header><section class="panel"><p>${L('No result is open.','Belum ada hasil yang dibuka.')}</p>${btn(L('Results history','Riwayat hasil'),'data-go="results"')}${btn(L('Practice','Latihan'),'data-go="practice"','primary')}</section>`;
   const saved=storedResults().some(item=>item.id===result.id);
   const view=ResultPresentation.overview(result);
   const speakingRetake=view.skills.some(skill=>skill.key==='speaking'&&!skill.band);
-  const barColors=['#46296f','#0064b9','#5f509a','#2563eb'];
   const cefrScale=[
     {range:'< 4.0',code:'A2',label:'Elementary'},
     {range:'4.0–5.0',code:'B1',label:'Intermediate'},
@@ -462,17 +470,17 @@ function overview(result){
   const achievedCode=view.overallCefr?.code||null;
   const formattedDate=new Date(result.date).toLocaleDateString(isId()?'id-ID':'en-GB',{day:'2-digit',month:'short',year:'numeric'});
   publishDevDiagnostics(result);
-  const summaryCard=(view.primaryQuote||view.primaryTip)?`<section class="result-evidence-card stagger-item" style="--stagger:1" aria-label="${L('Key response evidence and next step','Bukti respons utama dan langkah berikutnya')}">
-    ${view.primaryQuote?`<div class="result-evidence-row"><span class="result-evidence-label">${L('Response evidence','Bukti respons')} · Part ${view.primaryQuote.part} · ${safeText((isId()?relevanceIdMap:relevanceLabelMap)[view.primaryQuote.status]||view.primaryQuote.status)}</span><p class="evidence-quote">“${safeText(view.primaryQuote.quote)}”</p></div>`:''}
+  const summaryCard=(view.primaryQuote||view.primaryTip)?`<section class="result-evidence-card stagger-item" style="--stagger:1" aria-label="${L('Key response evidence and next step','Cuplikan jawaban utama dan langkah berikutnya')}">
+    ${view.primaryQuote?`<div class="result-evidence-row"><span class="result-evidence-label">${L('Response evidence','Cuplikan jawaban')} · Part ${view.primaryQuote.part} · ${safeText((isId()?relevanceIdMap:relevanceLabelMap)[view.primaryQuote.status]||view.primaryQuote.status)}</span><p class="evidence-quote">“${safeText(view.primaryQuote.quote)}”</p></div>`:''}
     ${view.primaryTip?`<div class="result-evidence-row"><span class="result-evidence-label">${L('What to practise next','Fokus latihan berikutnya')}</span><p class="evidence-tip">${safeText(trResultStr(view.primaryTip))}</p></div>`:''}
   </section>`:'';
   return `<section class="certificate-sheet stagger-item" style="--stagger:0" aria-label="${L('Test result summary','Ringkasan hasil tes')}">
       <div class="certificate-hero">
         <div class="certificate-proclamation">
           <div class="certificate-brand-row"><img src="nexxam-symbol.webp" alt="" width="32" height="32"><span>nexxam</span></div>
-          <p class="eyebrow">${L('IELTS Academic Practice · Prediction Assessment','Latihan IELTS Academic · Penilaian Prediksi')}</p>
+          <p class="eyebrow">${L('IELTS Academic Practice · Prediction Assessment','Latihan IELTS Academic · Estimasi Skor')}</p>
           <h1>${safeText(result.name||L('Participant','Peserta'))}</h1>
-          <p class="certificate-subtitle">${L('has completed the','telah menyelesaikan penilaian')} <strong>${safeText(trResultType(result.type))}</strong>${L(' assessment:',':')}</p>
+          <p class="certificate-subtitle">${L('has completed the','telah menyelesaikan sesi')} <strong>${safeText(trResultType(result.type))}</strong>${L(' assessment:',':')}</p>
           <ul class="certificate-completed" aria-label="${L('Completed sections','Bagian yang diselesaikan')}">
             ${view.skills.map(skill=>`<li class="${skill.barPercent>0?'':'is-incomplete'}"><span class="check-mark" aria-hidden="true">${skill.barPercent>0?'✓':'-'}</span>${safeText(skill.title)}</li>`).join('')}
           </ul>
@@ -482,28 +490,27 @@ function overview(result){
       </div>
       <div class="certificate-band-section">
         <div class="cefr-block">
-          <h2>${view.overallCefr?L('IELTS Band &amp; CEFR Reference','Referensi Band IELTS &amp; CEFR'):L('Skill Score Breakdown','Rincian Skor Bagian')}</h2>
+          <h2>${view.overallCefr?L('IELTS Band &amp; CEFR Reference','Referensi Band IELTS &amp; CEFR'):L('Skill Score Breakdown','Rincian Skor per Bagian')}</h2>
           <div class="cefr-grid" role="table" aria-label="${L('IELTS Band to CEFR equivalence','Kesetaraan Band IELTS dan CEFR')}">
             <div class="cefr-label" role="rowheader">IELTS Band</div>
             ${cefrScale.map(t=>`<div class="cefr-cell ${achievedCode&&t.code===achievedCode?'is-active':''}" role="cell">${t.range}</div>`).join('')}
-            <div class="cefr-label" role="rowheader">${L('CEFR Level','Tingkat CEFR')}</div>
+            <div class="cefr-label" role="rowheader">${L('CEFR Level','Level CEFR')}</div>
             ${cefrScale.map(t=>`<div class="cefr-cell ${achievedCode&&t.code===achievedCode?'is-active':''}" role="cell"><strong>${t.code}</strong><span>${isId()?(cefrIdLabels[t.label]||t.label):t.label}</span></div>`).join('')}
           </div>
         </div>
         <div class="skill-bars-card ${view.skills.length===1?'is-single':''}">
           ${view.skills.map((skill,idx)=>{
-            const barColor=barColors[idx%barColors.length];
             const pct=Math.max(0,Math.min(100,skill.barPercent));
             const valueHtml=skill.isInsufficient
               ?safeText(trResultStr(skill.barValue))
               :`Band <span data-band-target="${skill.bandValue}">${safeText(skill.barValue)}</span>`;
-            return `<article class="skill-bar-item stagger-item" style="--stagger:${idx+1}">
+            return `<article class="skill-bar-item stagger-item" data-bar-idx="${idx%4}" style="--stagger:${idx+1}">
               <div class="skill-bar-head">
                 <h3>${safeText(skill.title)}</h3>
-                <span class="skill-bar-value ${skill.isInsufficient?'is-status':''}" style="color:${skill.isInsufficient?'var(--muted)':barColor}">${valueHtml}</span>
+                <span class="skill-bar-value ${skill.isInsufficient?'is-status':''}">${valueHtml}</span>
               </div>
               <div class="skill-bar-track" aria-hidden="true">
-                <div class="skill-bar-fill" style="width:${pct}%;background:${barColor}" data-bar-target="${pct}"></div>
+                <div class="skill-bar-fill" style="width:${pct}%" data-bar-target="${pct}"></div>
               </div>
               <div class="skill-bar-foot">
                 <span class="skill-bar-sub">${safeText(trResultStr(skill.cefr?skill.cefr.name:skill.barSublabel))}</span>
@@ -529,10 +536,10 @@ function overview(result){
           ${btn(L('Home','Beranda'),'data-go="home"','quiet-button')}
         </div>
       </div>
-      <p id="result-status" class="result-inline-status" role="status">${saved?L('Saved in this browser.','Tersimpan di peramban ini.'):''}</p>
+      <p id="result-status" class="result-inline-status" role="status">${saved?L('Saved in this browser.','Tersimpan di browser ini.'):''}</p>
     </section>
     <details class="panel evaluation-drawer stagger-item" style="--stagger:3">
-      <summary>${L('Show detailed evaluation','Tampilkan evaluasi detail')}</summary>
+      <summary>${L('Show detailed evaluation','Lihat evaluasi lengkap')}</summary>
       <div class="evaluation-body">
         ${view.feedback.length?`<div class="result-feedback"><h3>${L('What to practise next','Fokus latihan berikutnya')}</h3>
           <ul>${view.feedback.map(skill=>`<li>${view.full?`<strong>${skill.title}.</strong> `:''}${safeText(trResultStr(skill.feedback))}</li>`).join('')}</ul></div>`:''}
@@ -540,14 +547,14 @@ function overview(result){
           const review=skill.hasReview&&(result.id===full?.id?'review-'+skill.key:
             practice.done[skill.key]&&singleResults.get(skill.key)?.id===result.id?skill.key:'');
           const perQuestionHtml=skill.questionStatuses?.length
-            ?`<details class="result-details"><summary>${L('Per-question relevance','Relevansi per pertanyaan')}</summary><ul class="question-status-list">${skill.questionStatuses.map(q=>`<li class="question-status-row"><div class="question-status-head"><strong>Q${q.index} · Part ${q.part}</strong><span class="relevance-tag ${relevanceClassMap[q.relevanceStatus]||'is-insufficient'}">${safeText((isId()?relevanceIdMap:relevanceLabelMap)[q.relevanceStatus]||q.relevanceStatus)}</span></div>${q.quote?`<p class="question-status-quote">“${safeText(q.quote)}”</p>`:''}</li>`).join('')}</ul></details>`:'';
+            ?`<details class="result-details"><summary>${L('Per-question relevance','Relevansi per soal')}</summary><ul class="question-status-list">${skill.questionStatuses.map(q=>`<li class="question-status-row"><div class="question-status-head"><strong>Q${q.index} · Part ${q.part}</strong><span class="relevance-tag ${relevanceClassMap[q.relevanceStatus]||'is-insufficient'}">${safeText((isId()?relevanceIdMap:relevanceLabelMap)[q.relevanceStatus]||q.relevanceStatus)}</span></div>${q.quote?`<p class="question-status-quote">“${safeText(q.quote)}”</p>`:''}</li>`).join('')}</ul></details>`:'';
           return `<section class="panel result result-skill">
             <h3>${skill.title}</h3>
             <div class="skill-score">${skill.isInsufficient?`<strong>${safeText(trResultStr(skill.barValue))}</strong>`:`<strong>Band ${safeText(skill.barValue)}</strong>`}<span>${safeText(trResultStr(skill.cefr?skill.cefr.name:skill.status))}</span></div>
             ${skill.caption?`<p class="result-caption">${safeText(trResultStr(skill.caption))}</p>`:''}
             ${perQuestionHtml}
             ${assessmentDetails(skill.details)}
-            ${review?btn(L('Review answers','Tinjau jawaban'),'data-go="'+review+'"','quiet-button'):''}
+            ${review?btn(L('Review answers','Lihat pembahasan'),'data-go="'+review+'"','quiet-button'):''}
           </section>`;
         }).join('')}</div>
       </div>
@@ -555,19 +562,19 @@ function overview(result){
 }
 function results(){
   const items=storedResults();
-  return `<header class="page-head"><h1>${L('Results history','Riwayat hasil')}</h1><p>${L('Saved results are available on this browser and device. Clearing browser data can remove them.','Hasil tersimpan tersedia di peramban dan perangkat ini. Menghapus data peramban dapat menghapus riwayat.')}</p></header>
+  return `<header class="page-head"><h1>${L('Results history','Riwayat hasil')}</h1><p>${L('Saved results are available on this browser and device. Clearing browser data can remove them.','Hasil yang disimpan hanya ada di browser dan perangkat ini. Membersihkan data browser bisa menghapus riwayat.')}</p></header>
     <div class="actions">${displayedResult?btn(L('Open latest result','Buka hasil terbaru'),'data-go="overview"','primary'):''}
     ${btn(L('Go to practice','Ke halaman latihan'),'data-go="practice"')}
     ${items.length?btn(L('Clear history','Hapus semua riwayat'),'data-result-action="clear"'):''}</div>
     ${items.length?`<ul class="panel history-list">${items.map(item=>`<li><span><strong>${safeText(trResultType(item.type))}</strong> · ${safeText(new Date(item.date).toLocaleString(isId()?'id-ID':'en-GB'))}${item.name?' · '+safeText(item.name):''}</span>
-    ${btn(L('Open','Buka'),'data-result-id="'+safeText(item.id)+'"')}${btn(L('Delete','Hapus'),'data-delete-id="'+safeText(item.id)+'"')}</li>`).join('')}</ul>`:`<p>${L('No saved results yet.','Belum ada hasil tersimpan.')}</p>`}
+    ${btn(L('Open','Buka'),'data-result-id="'+safeText(item.id)+'"')}${btn(L('Delete','Hapus'),'data-delete-id="'+safeText(item.id)+'"')}</li>`).join('')}</ul>`:`<p>${L('No saved results yet.','Belum ada hasil yang tersimpan.')}</p>`}
     <p id="result-status" role="status"></p>`;
 }
 async function resultAction(action){
   if(action==='clear'){
     const ok=await askWebConfirm({
       title:L('Clear results history?','Hapus semua riwayat hasil?'),
-      message:L('All saved results on this browser will be deleted.','Semua hasil yang tersimpan di peramban ini akan dihapus.'),
+      message:L('All saved results on this browser will be deleted.','Semua hasil yang tersimpan di browser ini bakal ikut terhapus.'),
       confirmLabel:L('Yes, clear all','Ya, hapus semua'),
       cancelLabel:L('Cancel','Batal'),
       danger:true
@@ -584,15 +591,15 @@ async function resultAction(action){
     const items=storedResults().filter(item=>item.id!==result.id);
     if(action==='save')items.unshift(result);
     if(writeHistory(items)){render();if(action==='remove')announce(L('Saved result removed.','Hasil tersimpan dihapus.'));}
-    else announce(L('This browser could not update saved results.','Peramban ini tidak dapat memperbarui hasil tersimpan.'));
+    else announce(L('This browser could not update saved results.','Browser ini gagal memperbarui hasil tersimpan.'));
   }else if(action==='decline'){
-    announce(L('This result will stay open for this session.','Hasil ini tetap terbuka untuk sesi ini.'));
+    announce(L('This result will stay open for this session.','Hasil ini tetap terbuka selama sesi ini.'));
   }else{
     ResultExport.run(action,result,announce);
   }
 }
 const agreedTargets=new Set();
-function askWebConfirm({title=L('Are you sure?','Apakah Anda yakin?'),message='',confirmLabel=L('Confirm','Konfirmasi'),cancelLabel=L('Cancel','Batal'),danger=false}={}){
+function askWebConfirm({title=L('Are you sure?','Yakin ingin melanjutkan?'),message='',confirmLabel=L('Confirm','Konfirmasi'),cancelLabel=L('Cancel','Batal'),danger=false}={}){
   const dialog=document.getElementById('confirm-modal');
   if(!dialog||typeof dialog.showModal!=='function')return Promise.resolve(true);
   document.getElementById('confirm-title').textContent=title;
@@ -632,7 +639,7 @@ function sessionMinutesFor(next){
 function startForm(next){
   const isQuick=next==='quick',isFull=next==='full';
   const totalMin=sessionMinutesFor(next);
-  const label=isQuick?L('Quick Test','Tes Singkat'):isFull?L('Full Test','Tes Lengkap'):taskMode>=0?'Writing · Task '+(taskMode+1):sections[route].title;
+  const label=isQuick?L('Quick Test','Quick test'):isFull?L('Full Test','Full test'):taskMode>=0?'Writing · Task '+(taskMode+1):sections[route].title;
   const durationCopy=isFull?L('2 hours 44 minutes (164 minutes)','2 jam 44 menit (164 menit)'):`${totalMin} ${L('minutes','menit')}`;
   const breakdown=isFull?L('Listening 30m · Reading 60m · Writing 60m · Speaking 14m','Listening 30 mnt · Reading 60 mnt · Writing 60 mnt · Speaking 14 mnt'):
     isQuick?L('Listening 10m · Reading 15m · Writing 20m · Speaking 5m','Listening 10 mnt · Reading 15 mnt · Writing 20 mnt · Speaking 5 mnt'):
@@ -640,38 +647,38 @@ function startForm(next){
     sectionDetail(route);
   const writingSwitch=['writing','writing-task-1','writing-task-2'].includes(next)
     ?`<nav class="parts exam-parts" aria-label="${L('Writing practice modes','Mode latihan Writing')}">${[
-      [L('Full Writing · 60 min','Writing Lengkap · 60 mnt'),'writing',-1],['Task 1 · 20 '+L('min','mnt'),'writing-task-1',0],['Task 2 · 40 '+L('min','mnt'),'writing-task-2',1]
+      [L('Full Writing · 60 min','Full Writing · 60 mnt'),'writing',-1],['Task 1 · 20 '+L('min','mnt'),'writing-task-1',0],['Task 2 · 40 '+L('min','mnt'),'writing-task-2',1]
     ].map(([tLabel,path,mode])=>btn(tLabel,'data-go="'+path+'" '+(mode===taskMode?'aria-current="page"':''))).join('')}</nav>`:'';
   const agreed=agreedTargets.has(next);
 
   if(!agreed){
-    return `<header class="page-head stagger-item" style="--stagger:0"><p class="eyebrow">${L('Step 1 of 2 · Before You Begin','Langkah 1 dari 2 · Sebelum Memulai')}</p><h1>${label}</h1><p>${breakdown}</p></header>
+    return `<header class="page-head stagger-item" style="--stagger:0"><p class="eyebrow">${L('Step 1 of 2 · Before You Begin','Langkah 1 dari 2 · Sebelum Mulai')}</p><h1>${label}</h1><p>${breakdown}</p></header>
       ${writingSwitch}
       <section class="panel start-form panel-reveal" aria-label="${L('Session rules and timing notice','Aturan sesi dan ketentuan waktu')}">
         <div class="start-briefing">
           <div class="start-briefing-badge"><strong>${durationCopy}</strong><span>${L('Timed session','Sesi berbatas waktu')}</span></div>
           <div class="start-warning-box" role="note">
-            <p class="start-warning-title">${L('Please read before starting','Harap baca sebelum memulai')}</p>
+            <p class="start-warning-title">${L('Please read before starting','Baca sebentar sebelum mulai')}</p>
             <ul>
-              <li>${L(`This ${isFull||isQuick?'test':'practice'} runs on a strict <strong>${durationCopy}</strong> timer once started.`,`${isFull||isQuick?'Tes':'Latihan'} ini berjalan dengan penghitung waktu <strong>${durationCopy}</strong> secara langsung setelah dimulai.`)}</li>
-              <li>${L('Header navigation (Home, Practice, Results, Back/Forward) will be <strong>locked</strong> until you finish or choose <strong>Cancel &amp; exit</strong>.','Navigasi atas (Beranda, Latihan, Hasil, Kembali/Maju) akan <strong>dikunci</strong> hingga selesai atau Anda memilih <strong>Batalkan &amp; keluar</strong>.')}</li>
-              <li>${L('Speaking transcripts reflect your spoken voice directly and cannot be manually edited.','Transkrip Speaking merekam ucapan suara Anda secara langsung dan tidak dapat diedit manual.')}</li>
+              <li>${L(`This ${isFull||isQuick?'test':'practice'} runs on a strict <strong>${durationCopy}</strong> timer once started.`,`${isFull||isQuick?'Tes':'Latihan'} ini berjalan dengan timer <strong>${durationCopy}</strong> secara penuh setelah dimulai.`)}</li>
+              <li>${L('Header navigation (Home, Practice, Results, Back/Forward) will be <strong>locked</strong> until you finish or choose <strong>Cancel &amp; exit</strong>.','Navigasi atas (Beranda, Latihan, Hasil, serta tombol kembali) akan <strong>dikunci</strong> sampai selesai atau kamu memilih <strong>Batalkan &amp; keluar</strong>.')}</li>
+              <li>${L('Speaking transcripts reflect your spoken voice directly and cannot be manually edited.','Transkrip Speaking merekam suaramu secara langsung dan tidak bisa diedit manual.')}</li>
             </ul>
           </div>
         </div>
         <div class="actions start-actions">
-          <button type="button" class="primary" data-agree="${next}">${L('I agree &amp; continue','Saya setuju &amp; lanjutkan')}</button>
+          <button type="button" class="primary" data-agree="${next}">${L('I agree &amp; continue','Setuju &amp; lanjutkan')}</button>
           ${btn(L('Back to practice','Kembali ke latihan'),'data-go="practice"','quiet-button')}
         </div>
       </section>`;
   }
 
-  return `<header class="page-head stagger-item" style="--stagger:0"><p class="eyebrow">${L('Step 2 of 2 · Candidate Details','Langkah 2 dari 2 · Data Peserta')}</p><h1>${label}</h1><p>${durationCopy} · ${L('Navigation locks once you start','Navigasi terkunci setelah dimulai')}</p></header>
+  return `<header class="page-head stagger-item" style="--stagger:0"><p class="eyebrow">${L('Step 2 of 2 · Candidate Details','Langkah 2 dari 2 · Data Peserta')}</p><h1>${label}</h1><p>${durationCopy} · ${L('Navigation locks once you start','Navigasi dikunci begitu kamu mulai')}</p></header>
     <form id="attempt-start" class="panel start-form panel-reveal" data-next="${next}">
       <div class="bio-grid">
         <div><label for="attempt-name">${L('Candidate name','Nama peserta')}</label>
-          <input id="attempt-name" name="participant" maxlength="80" autocomplete="name" required placeholder="${L('Full name for your result','Nama lengkap untuk hasil Anda')}"></div>
-        <div><label for="attempt-referral">${L('How did you hear about nexxam?','Dari mana Anda mengetahui nexxam?')}</label>
+          <input id="attempt-name" name="participant" maxlength="80" autocomplete="name" required placeholder="${L('Full name for your result','Nama lengkap untuk hasilmu')}"></div>
+        <div><label for="attempt-referral">${L('How did you hear about nexxam?','Dari mana kamu tahu nexxam?')}</label>
           <select id="attempt-referral" name="referral" required>
             <option value="">${L('Select an option','Pilih salah satu')}</option>
             ${referralSources.map(source=>`<option value="${source}">${isId()?(referralIdLabels[source]||source):source}</option>`).join('')}
@@ -683,9 +690,9 @@ function startForm(next){
         <div id="attempt-organization-field" hidden><label for="attempt-organization">${L('Campus or company name','Nama kampus atau perusahaan')} <span class="muted">${L('Optional','Opsional')}</span></label>
           <input id="attempt-organization" name="organization" autocomplete="organization" maxlength="120" disabled placeholder="${L('University or organization','Universitas atau organisasi')}"></div>
       </div>
-      <p class="muted form-note">${L('Only your name appears on your Result Overview and Certificate PDF. Other details stay local to this tab.','Hanya nama Anda yang tampil pada Ringkasan Hasil dan Sertifikat PDF. Data lainnya tetap tersimpan lokal di tab ini.')}</p>
+      <p class="muted form-note">${L('Only your name appears on your Result Overview and Certificate PDF. Other details stay local to this tab.','Hanya namamu yang muncul di Ringkasan Hasil dan Sertifikat PDF. Data lain tersimpan lokal di tab ini saja.')}</p>
       <div class="actions start-actions">
-        <button class="primary" type="submit">${isQuick?L('Start quick test','Mulai tes singkat'):isFull?L('Start full test','Mulai tes lengkap'):L('Start timed practice','Mulai latihan terjadwal')}</button>
+        <button class="primary" type="submit">${isQuick?L('Start quick test','Mulai Quick test'):isFull?L('Start full test','Mulai Full test'):L('Start timed practice','Mulai latihan')}</button>
         <button type="button" class="quiet-button" data-unagree="${next}">${L('Back to rules','Kembali ke aturan')}</button>
       </div>
     </form>`;
@@ -718,15 +725,15 @@ const testConfigs={
     ]
   }
 };
-const configNavLabel=mode=>mode==='quick'?L('Quick test','Tes singkat'):L('Full test','Tes lengkap');
-const configInProgress=mode=>mode==='quick'?L('Quick test in progress','Tes singkat sedang berlangsung'):L('Full test in progress','Tes lengkap sedang berlangsung');
+const configNavLabel=mode=>mode==='quick'?L('Quick test','Quick test'):L('Full test','Full test');
+const configInProgress=mode=>mode==='quick'?L('Quick test in progress','Quick test sedang berlangsung'):L('Full test sedang berlangsung');
 const configSkillDetail=(mode,key)=>{
   if(mode==='quick'){
     return ({
       listening:L('1 recording · 10 questions','1 rekaman · 10 soal'),
       reading:L('1 passage · 13 questions','1 bacaan · 13 soal'),
       writing:L('Task 1 · 150 words min','Task 1 · min. 150 kata'),
-      speaking:L('3 speaking parts · 5 prompts','3 bagian berbicara · 5 pertanyaan')
+      speaking:L('3 speaking parts · 5 prompts','3 bagian Speaking · 5 pertanyaan')
     })[key]||'';
   }
   return sectionDetail(key);
@@ -755,7 +762,7 @@ function attemptLockRoute(){
   if(examView()&&mode&&attemptProfiles.has(mode))return mode;
   return activeSingleLock;
 }
-function showLockNotice(message=L('Navigation is locked during your active session. Use Cancel & exit in the header to leave.','Navigasi dikunci selama sesi aktif. Gunakan Batalkan & keluar di bagian atas untuk meninggalkan sesi.')){
+function showLockNotice(message=L('Navigation is locked during your active session. Use Cancel & exit in the header to leave.','Navigasi dikunci selama sesi berlangsung. Pakai tombol Batalkan & keluar di atas kalau mau berhenti.')){
   const el=document.getElementById('lock-toast');
   if(!el)return;
   el.textContent=message;
@@ -826,22 +833,22 @@ const heroSkillMeta={
   listening:{
     title:'Listening',
     meta:()=>L('30 min · 4 recordings · 40 questions','30 mnt · 4 rekaman · 40 soal'),
-    summary:()=>L('Single-replay audio player, booking forms, multiple choice, and post-test transcripts.','Pemutar audio satu kali putar ulang, formulir isian, pilihan ganda, dan transkrip setelah selesai.')
+    summary:()=>L('Single-replay audio player, booking forms, multiple choice, and post-test transcripts.','Pemutar audio dengan batas satu kali replay, isian formulir, pilihan ganda, dan transkrip setelah selesai.')
   },
   reading:{
     title:'Reading',
     meta:()=>L('60 min · 3 passages · 40 questions','60 mnt · 3 bacaan · 40 soal'),
-    summary:()=>L('Dual-pane academic passages with adjustable text size and instant Band feedback.','Bacaan akademik dua panel dengan ukuran teks yang dapat diatur dan skor Band instan.')
+    summary:()=>L('Dual-pane academic passages with adjustable text size and instant Band feedback.','Tampilan bacaan dan soal berdampingan dengan ukuran teks yang bisa diatur plus skor Band instan.')
   },
   writing:{
     title:'Writing',
     meta:()=>L('60 min · Task 1 & Task 2','60 mnt · Task 1 & Task 2'),
-    summary:()=>L('150-word data summaries and 250-word essays with live word targets and criteria feedback.','Ringkasan data 150 kata dan esai 250 kata dengan penghitung kata langsung dan evaluasi kriteria.')
+    summary:()=>L('150-word data summaries and 250-word essays with live word targets and criteria feedback.','Ringkasan data 150 kata dan esai 250 kata lengkap dengan penghitung kata langsung dan evaluasi.')
   },
   speaking:{
     title:'Speaking',
     meta:()=>L('14 min · Parts 1, 2 & 3','14 mnt · Parts 1, 2 & 3'),
-    summary:()=>L('Cue-card prep timers, live browser Dictate, and per-question relevance checks.','Pengatur waktu persiapan cue-card, dikte langsung di peramban, dan cek relevansi per soal.')
+    summary:()=>L('Cue-card prep timers, live browser Dictate, and per-question relevance checks.','Timer persiapan cue-card, dikte suara langsung di browser, dan cek relevansi tiap jawaban.')
   }
 };
 function renderHeroSkillPreview(){
@@ -875,8 +882,8 @@ function renderSampleQuestionCard(){
   const hasChoice=typeof sampleQuizState.choice==='number';
   const ok=sampleQuizState.checked&&sampleQuizState.choice===q.answer;
   return `<div class="sample-q-head">
-      <span class="sample-q-kicker">${L(`Question ${sampleQuizState.index+1} of ${homeSamplePassage.questions.length} · No sign-up required`,`Pertanyaan ${sampleQuizState.index+1} dari ${homeSamplePassage.questions.length} · Tanpa daftar akun`)}</span>
-      <button type="button" class="quiet-button sample-switch-btn" data-sample-switch="next">${L('Try another question','Coba soal lain')}</button>
+      <span class="sample-q-kicker">${L(`Question ${sampleQuizState.index+1} of ${homeSamplePassage.questions.length} · No sign-up required`,`Soal ${sampleQuizState.index+1} dari ${homeSamplePassage.questions.length} · Tanpa login`)}</span>
+      <button type="button" class="quiet-button sample-switch-btn" data-sample-switch="next">${L('Try another question','Coba soal lainnya')}</button>
     </div>
     <fieldset class="sample-fieldset" lang="en">
       <legend>${safeText(q.prompt)}</legend>
@@ -887,8 +894,8 @@ function renderSampleQuestionCard(){
     </fieldset>
     <div class="sample-q-actions">
       <div class="sample-q-btns">
-        <button type="button" class="primary" data-sample-check="1" ${hasChoice?'':'disabled'}>${L('Check answer','Periksa jawaban')}</button>
-        <button type="button" class="secondary" data-sample-reset="1">${L('Reset','Atur ulang')}</button>
+        <button type="button" class="primary" data-sample-check="1" ${hasChoice?'':'disabled'}>${L('Check answer','Cek jawaban')}</button>
+        <button type="button" class="secondary" data-sample-reset="1">${L('Reset','Reset')}</button>
       </div>
       <button type="button" class="quiet-button sample-q-link" data-go="reading">${L('Practise Reading','Latihan Reading')} <span aria-hidden="true">→</span></button>
     </div>
@@ -903,17 +910,17 @@ function renderSampleQuestionCard(){
 function renderSampleResultPreview(){
   if(sampleResultTab==='speaking'){
     const criteria=[
-      {label:L('Topic Relevance & Coherence','Relevansi Topik & Koherensi'),value:'Band 7.0',pct:78,color:'#46296f',note:L('C1 Advanced · Stays focused on the question.','C1 Mahir · Jawaban tetap fokus pada pertanyaan.')},
-      {label:L('Idea Development','Pengembangan Gagasan'),value:'Band 6.5',pct:72,color:'#0064b9',note:L('B2 Upper Intermediate · Adds a clear workplace example.','B2 Menengah Atas · Menyertakan contoh kerja yang jelas.')},
-      {label:L('Vocabulary Fit','Ketepatan Kosakata'),value:'Band 6.5',pct:72,color:'#5f509a',note:L('B2 Upper Intermediate · Uses natural topic vocabulary.','B2 Menengah Atas · Menggunakan kosakata topik yang alami.')},
-      {label:L('Grammatical Range & Accuracy','Ragam & Ketepatan Tata Bahasa'),value:'Band 6.0',pct:67,color:'#2563eb',note:L('B2 Upper Intermediate · Clear tense contrast with minor slips.','B2 Menengah Atas · Perbedaan kala kata jelas dengan sedikit kekeliruan.')}
+      {label:L('Topic Relevance & Coherence','Relevansi Topik & Koherensi'),value:'Band 7.0',pct:78,note:L('C1 Advanced · Stays focused on the question.','C1 Mahir · Jawaban tetap fokus pada pertanyaan.')},
+      {label:L('Idea Development','Pengembangan Gagasan'),value:'Band 6.5',pct:72,note:L('B2 Upper Intermediate · Adds a clear workplace example.','B2 Menengah Atas · Menyertakan contoh kerja yang pas.')},
+      {label:L('Vocabulary Fit','Ketepatan Kosakata'),value:'Band 6.5',pct:72,note:L('B2 Upper Intermediate · Uses natural topic vocabulary.','B2 Menengah Atas · Pilihan kosakata terdengar natural.')},
+      {label:L('Grammatical Range & Accuracy','Ragam & Ketepatan Tata Bahasa'),value:'Band 6.0',pct:67,note:L('B2 Upper Intermediate · Clear tense contrast with minor slips.','B2 Menengah Atas · Penggunaan tense cukup jelas meski ada sedikit selip.')}
     ];
     return `<div class="sample-result-card">
       <div class="sample-result-top">
         <div>
           <p class="sample-result-label">${L('Sample result · Speaking','Contoh hasil · Speaking')}</p>
           <h3>${L('Speaking · Estimated IELTS Band','Speaking · Estimasi Band IELTS')}</h3>
-          <p class="muted">${L('A quick look at how Speaking criteria and feedback appear after you finish.','Gambaran singkat tampilan kriteria dan umpan balik Speaking setelah Anda selesai.')}</p>
+          <p class="muted">${L('A quick look at how Speaking criteria and feedback appear after you finish.','Gambaran singkat tampilan kriteria dan masukan Speaking setelah kamu selesai.')}</p>
         </div>
         <div class="certificate-plaque sample-plaque" aria-label="${L('Sample Speaking estimate','Contoh estimasi Speaking')}">
           <svg class="plaque-waves" viewBox="0 0 120 120" aria-hidden="true">
@@ -927,28 +934,28 @@ function renderSampleResultPreview(){
         </div>
       </div>
       <div class="skill-bars-card">
-        ${criteria.map(item=>`<article class="skill-bar-item">
-          <div class="skill-bar-head"><h3>${item.label}</h3><span class="skill-bar-value" style="color:${item.color}">${item.value}</span></div>
-          <div class="skill-bar-track" aria-hidden="true"><div class="skill-bar-fill" style="width:${item.pct}%;background:${item.color}"></div></div>
+        ${criteria.map((item,idx)=>`<article class="skill-bar-item" data-bar-idx="${idx}">
+          <div class="skill-bar-head"><h3>${item.label}</h3><span class="skill-bar-value">${item.value}</span></div>
+          <div class="skill-bar-track" aria-hidden="true"><div class="skill-bar-fill" style="width:${item.pct}%"></div></div>
           <div class="skill-bar-foot"><span class="skill-bar-sub">${item.note}</span></div>
         </article>`).join('')}
       </div>
     </div>`;
   }
   const sampleSkills=[
-    {title:'Listening',value:'Band 7.5',pct:83,sub:L('C1 Advanced · IELTS Band','C1 Mahir · Band IELTS'),color:'#46296f'},
-    {title:'Reading',value:'Band 7.0',pct:78,sub:L('C1 Advanced · IELTS Band','C1 Mahir · Band IELTS'),color:'#0064b9'},
-    {title:'Writing',value:'Band 6.5',pct:72,sub:L('B2 Upper Intermediate · Estimated band','B2 Menengah Atas · Estimasi band'),color:'#5f509a'},
-    {title:'Speaking',value:'Band 6.5',pct:72,sub:L('B2 Upper Intermediate · On-topic','B2 Menengah Atas · Sesuai topik'),color:'#2563eb'}
+    {title:'Listening',value:'Band 7.5',pct:83,sub:L('C1 Advanced · IELTS Band','C1 Mahir · Band IELTS')},
+    {title:'Reading',value:'Band 7.0',pct:78,sub:L('C1 Advanced · IELTS Band','C1 Mahir · Band IELTS')},
+    {title:'Writing',value:'Band 6.5',pct:72,sub:L('B2 Upper Intermediate · Estimated band','B2 Menengah Atas · Estimasi band')},
+    {title:'Speaking',value:'Band 6.5',pct:72,sub:L('B2 Upper Intermediate · On-topic','B2 Menengah Atas · Sesuai topik')}
   ];
   return `<div class="sample-result-card">
     <div class="sample-result-top">
       <div>
-        <p class="sample-result-label">${L('Sample result · Illustrative Full Test preview','Contoh hasil · Pratinjau Tes Lengkap')}</p>
-        <h3>${L('Full Test · Certificate &amp; Skill Breakdown','Tes Lengkap · Sertifikat &amp; Rincian Kemampuan')}</h3>
-        <p class="muted">${L('Explore a sample result to see how your IELTS practice band and estimated CEFR level might look across all four skills. Take a closer look at the feedback or download the certificate.','Lihat contoh hasil untuk mengetahui perkiraan Band IELTS latihan dan tingkat CEFR Anda di keempat bagian. Periksa umpan baliknya lebih dekat atau unduh sertifikatnya.')}</p>
+        <p class="sample-result-label">${L('Sample result · Illustrative Full Test preview','Contoh hasil · Pratinjau Full test')}</p>
+        <h3>${L('Full Test · Certificate &amp; Skill Breakdown','Full test · Sertifikat &amp; Rincian Skill')}</h3>
+        <p class="muted">${L('Explore a sample result to see how your IELTS practice band and estimated CEFR level might look across all four skills. Take a closer look at the feedback or download the certificate.','Lihat contoh hasil untuk membayangkan perkiraan Band IELTS dan level CEFR kamu di keempat skill sebelum mulai tes.')}</p>
       </div>
-      <div class="certificate-plaque sample-plaque" aria-label="${L('Sample Full Test estimate','Contoh estimasi Tes Lengkap')}">
+      <div class="certificate-plaque sample-plaque" aria-label="${L('Sample Full Test estimate','Contoh estimasi Full test')}">
         <svg class="plaque-waves" viewBox="0 0 120 120" aria-hidden="true">
           <path d="M22 36 C48 16, 78 44, 108 14" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6" stroke-linecap="round"/>
           <path d="M18 62 C48 42, 78 70, 112 40" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6" stroke-linecap="round"/>
@@ -960,9 +967,9 @@ function renderSampleResultPreview(){
       </div>
     </div>
     <div class="skill-bars-card">
-      ${sampleSkills.map(skill=>`<article class="skill-bar-item">
-        <div class="skill-bar-head"><h3>${skill.title}</h3><span class="skill-bar-value" style="color:${skill.color}">${skill.value}</span></div>
-        <div class="skill-bar-track" aria-hidden="true"><div class="skill-bar-fill" style="width:${skill.pct}%;background:${skill.color}"></div></div>
+      ${sampleSkills.map((skill,idx)=>`<article class="skill-bar-item" data-bar-idx="${idx}">
+        <div class="skill-bar-head"><h3>${skill.title}</h3><span class="skill-bar-value">${skill.value}</span></div>
+        <div class="skill-bar-track" aria-hidden="true"><div class="skill-bar-fill" style="width:${skill.pct}%"></div></div>
         <div class="skill-bar-foot"><span class="skill-bar-sub">${skill.sub}</span></div>
       </article>`).join('')}
     </div>
@@ -1024,12 +1031,12 @@ function home(){
         <img src="nexxam-symbol.webp" alt="" width="34" height="34">
         <span>nexxam</span>
       </div>
-      <h1 id="home-heading" class="stagger-item" style="--stagger:1">${L('Your <span class="brand-next">next</span> step<br class="hero-break"> starts with <em>practice.</em>','Langkah <span class="brand-next">berikutnya</span><br class="hero-break"> dimulai dengan <em>latihan.</em>')}</h1>
+      <h1 id="home-heading" class="stagger-item" style="--stagger:1">${L('Your <span class="brand-next">next</span> step<br class="hero-break"> starts with <em>practice.</em>','Mau <span class="brand-next">mulai</span> dari mana?<br class="hero-break"> Coba satu <em>latihan dulu.</em>')}</h1>
       <div class="home-cta-group stagger-item" style="--stagger:2">
-        <button type="button" class="primary home-cta" data-go="full">${L('Start full test','Mulai tes lengkap')} <span class="cta-arrow" aria-hidden="true">→</span></button>
-        <button type="button" class="secondary home-quick-cta" data-go="quick">${L('Quick test · 50 min','Tes singkat · 50 mnt')}</button>
+        <button type="button" class="primary home-cta" data-go="full">${L('Start full test','Mulai Full test')} <span class="cta-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="secondary home-quick-cta" data-go="quick">${L('Quick test · 50 min','Quick test · 50 mnt')}</button>
       </div>
-      <p class="home-test-time stagger-item" style="--stagger:3">${L('2 h 44 min full test · 50 min quick test · 4 single skills · No account required','2 jam 44 mnt tes lengkap · 50 mnt tes singkat · 4 bagian terpisah · Tanpa daftar akun')}</p>
+      <p class="home-test-time stagger-item" style="--stagger:3">${L('2 h 44 min full test · 50 min quick test · 4 single skills · No account required','2 jam 44 mnt Full test · 50 mnt Quick test · 4 skill terpisah · Tanpa daftar akun')}</p>
     </div>
   </section>
 
@@ -1037,9 +1044,9 @@ function home(){
     <div class="home-section-head">
       <div>
         <p class="eyebrow">${L('Practice by section','Latihan per bagian')}</p>
-        <h2 id="skills-dock-heading">${L('Explore all 4 IELTS skills','Jelajahi 4 bagian IELTS')}</h2>
+        <h2 id="skills-dock-heading">${L('Explore all 4 IELTS skills','Pilih dari 4 skill IELTS')}</h2>
       </div>
-      <p class="muted">${L('Focus on one section at a time or preview how each module works.','Fokus pada satu bagian atau lihat cara kerja tiap modul.')}</p>
+      <p class="muted">${L('Focus on one section at a time or preview how each module works.','Fokus di satu bagian dulu atau lihat cara kerja tiap modul.')}</p>
     </div>
     <div class="hero-skill-dock">
       <div class="hero-skill-tabs" role="tablist" aria-label="${L('Choose a practice skill','Pilih bagian latihan')}">
@@ -1055,12 +1062,12 @@ function home(){
     <div class="home-section-head">
       <div>
         <p class="eyebrow">${L('Try a sample','Coba contoh soal')}</p>
-        <h2 id="sample-q-heading">${L('Real Reading question preview','Pratinjau soal Reading asli')}</h2>
+        <h2 id="sample-q-heading">${L('Real Reading question preview','Intip contoh soal Reading asli')}</h2>
       </div>
     </div>
     <div class="home-sample-grid">
       <article class="panel home-sample-passage" lang="en">
-        <p class="sample-passage-meta">${L('Demo excerpt','Kutipan latihan')}</p>
+        <p class="sample-passage-meta">${L('Demo excerpt','Cuplikan bacaan')}</p>
         <h3>${safeText(homeSamplePassage.title)}</h3>
         ${homeSamplePassage.paragraphs.map(([letter,para])=>`<p><b>${letter}.</b> ${safeText(para)}</p>`).join('')}
       </article>
@@ -1077,7 +1084,7 @@ function home(){
         <h2 id="sample-result-heading">${L('IELTS Band &amp; CEFR summary','Ringkasan Band IELTS &amp; CEFR')}</h2>
       </div>
       <div class="segmented-control" role="tablist" aria-label="${L('Sample result view','Tampilan contoh hasil')}">
-        <button type="button" role="tab" aria-selected="${sampleResultTab==='full'}" class="${sampleResultTab==='full'?'is-active':''}" data-sample-result="full">${L('Full Test sample','Contoh Tes Lengkap')}</button>
+        <button type="button" role="tab" aria-selected="${sampleResultTab==='full'}" class="${sampleResultTab==='full'?'is-active':''}" data-sample-result="full">${L('Full Test sample','Contoh Full test')}</button>
         <button type="button" role="tab" aria-selected="${sampleResultTab==='speaking'}" class="${sampleResultTab==='speaking'?'is-active':''}" data-sample-result="speaking">${L('Speaking rubric sample','Contoh rubrik Speaking')}</button>
       </div>
     </div>
@@ -1093,10 +1100,10 @@ function aboutPage(){
         <span class="about-wordmark">nexxam</span>
       </div>
     </div>
-    <h1 id="about-heading">${L('Independent IELTS Academic practice built around realism and honest feedback.','Latihan IELTS Academic independen yang berfokus pada simulasi nyata dan umpan balik jujur.')}</h1>
-    <p class="about-lead">${L('nexxam gives candidates a focused place to practise Listening, Reading, Writing, and Speaking under timed exam discipline, without account walls, artificial inflation, or distracting clutter.','nexxam memberi ruang latihan yang fokus untuk Listening, Reading, Writing, dan Speaking dengan disiplin waktu ujian asli, tanpa syarat daftar akun atau gangguan visual.')}</p>
+    <h1 id="about-heading">${L('Independent IELTS Academic practice built around realism and honest feedback.','Latihan IELTS Academic independen dengan simulasi nyata dan umpan balik yang jujur.')}</h1>
+    <p class="about-lead">${L('nexxam gives candidates a focused place to practise Listening, Reading, Writing, and Speaking under timed exam discipline, without account walls, artificial inflation, or distracting clutter.','nexxam memberi ruang fokus untuk latihan Listening, Reading, Writing, dan Speaking sesuai tempo ujian asli, tanpa perlu bikin akun atau distraksi yang mengganggu.')}</p>
     <div class="actions">
-      <button type="button" class="primary home-cta" data-go="practice">${L('Start practising','Mulai berlatih')} <span class="cta-arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="primary home-cta" data-go="practice">${L('Start practising','Mulai latihan')} <span class="cta-arrow" aria-hidden="true">→</span></button>
       <button type="button" class="secondary" data-go="home">${L('Try the homepage sample','Coba contoh di beranda')}</button>
     </div>
   </section>
@@ -1105,25 +1112,25 @@ function aboutPage(){
     <div class="home-section-head">
       <div>
         <p class="eyebrow">${L('Who it helps','Untuk siapa')}</p>
-        <h2 id="about-who-heading">${L('Structured for three everyday preparation goals','Disusun untuk tiga kebutuhan persiapan sehari-hari')}</h2>
+        <h2 id="about-who-heading">${L('Structured for three everyday preparation goals','Dirancang untuk tiga gaya persiapan')}</h2>
       </div>
-      <p class="muted">${L('Every format uses the same focused interface and runs directly in your browser.','Setiap format memakai antarmuka yang fokus dan berjalan langsung di peramban Anda.')}</p>
+      <p class="muted">${L('Every format uses the same focused interface and runs directly in your browser.','Setiap mode memakai tampilan bersih yang sama dan berjalan langsung di browser.')}</p>
     </div>
     <div class="about-three-grid">
       <article class="panel about-card">
-        <p class="about-card-meta">${L('Full Test · 2 hours 44 minutes','Tes Lengkap · 2 jam 44 menit')}</p>
-        <h3>${L('Endurance benchmarks','Tolok ukur daya tahan')}</h3>
-        <p>${L('For university and scholarship applicants who want one continuous four-section sitting before booking an official test.','Untuk pendaftar kuliah dan beasiswa yang ingin mencoba satu simulasi penuh empat bagian sebelum mendaftar tes resmi.')}</p>
+        <p class="about-card-meta">${L('Full Test · 2 hours 44 minutes','Full test · 2 jam 44 menit')}</p>
+        <h3>${L('Endurance benchmarks','Simulasi penuh dari awal')}</h3>
+        <p>${L('For university and scholarship applicants who want one continuous four-section sitting before booking an official test.','Buat pendaftar kuliah atau beasiswa yang ingin mengukur fokus selama empat sesi penuh sebelum tes resmi.')}</p>
       </article>
       <article class="panel about-card">
-        <p class="about-card-meta">${L('Quick Test · 50 minutes','Tes Singkat · 50 menit')}</p>
-        <h3>${L('Condensed four-skill checks','Evaluasi singkat 4 bagian')}</h3>
-        <p>${L('For busy learners checking pacing across Listening, Reading, Writing Task 1, and Speaking Parts 1 to 3 in under an hour.','Untuk peserta sibuk yang ingin mengecek ritme Listening, Reading, Writing Task 1, dan Speaking Parts 1 hingga 3 di bawah satu jam.')}</p>
+        <p class="about-card-meta">${L('Quick Test · 50 minutes','Quick test · 50 menit')}</p>
+        <h3>${L('Condensed four-skill checks','Cek cepat keempat skill')}</h3>
+        <p>${L('For busy learners checking pacing across Listening, Reading, Writing Task 1, and Speaking Parts 1 to 3 in under an hour.','Pas untuk latihan di tengah jadwal padat, mencakup Listening, Reading, Writing Task 1, dan Speaking Parts 1 sampai 3.')}</p>
       </article>
       <article class="panel about-card">
-        <p class="about-card-meta">${L('Single Skill · 14 to 60 minutes','Bagian Terpisah · 14 hingga 60 menit')}</p>
-        <h3>${L('Targeted skill drills','Latihan fokus per bagian')}</h3>
-        <p>${L('For candidates focusing on one area at a time, including dedicated Writing Task 1 or Task 2 timed practice.','Untuk peserta yang ingin mendalami satu bagian terlebih dahulu, termasuk latihan khusus Writing Task 1 atau Task 2.')}</p>
+        <p class="about-card-meta">${L('Single Skill · 14 to 60 minutes','Per bagian · 14 hingga 60 menit')}</p>
+        <h3>${L('Targeted skill drills','Latihan terfokus per skill')}</h3>
+        <p>${L('For candidates focusing on one area at a time, including dedicated Writing Task 1 or Task 2 timed practice.','Untuk memperdalam satu skill saja, termasuk latihan khusus Writing Task 1 atau Task 2 berbatas waktu.')}</p>
       </article>
     </div>
   </section>
@@ -1131,27 +1138,27 @@ function aboutPage(){
   <section class="about-section stagger-item" style="--stagger:2" aria-labelledby="about-method-heading">
     <div class="home-section-head">
       <div>
-        <p class="eyebrow">${L('Four-skill methodology','Metodologi empat bagian')}</p>
-        <h2 id="about-method-heading">${L('How nexxam designs each section','Bagaimana nexxam merancang tiap bagian')}</h2>
+        <p class="eyebrow">${L('Four-skill methodology','Cara kerja tiap modul')}</p>
+        <h2 id="about-method-heading">${L('How nexxam designs each section','Bagaimana tiap skill disiapkan di nexxam')}</h2>
       </div>
-      <p class="muted">${L('Each module mirrors real task constraints rather than passive flashcards.','Setiap modul mengikuti aturan tugas ujian asli, bukan sekadar kartu hafalan.')}</p>
+      <p class="muted">${L('Each module mirrors real task constraints rather than passive flashcards.','Setiap modul mengikuti format soal IELTS asli, bukan sekadar kuis hafalan.')}</p>
     </div>
     <div class="about-method-grid">
       <article class="panel about-method-card">
         <h3>01. Listening</h3>
-        <p>${L('4 recordings and 40 questions covering form completion and multiple choice, with a single-replay audio guard and post-test transcripts.','4 rekaman dan 40 soal isian formulir serta pilihan ganda, dilengkapi batasan satu kali putar ulang dan transkrip setelah selesai.')}</p>
+        <p>${L('4 recordings and 40 questions covering form completion and multiple choice, with a single-replay audio guard and post-test transcripts.','4 rekaman dan 40 soal isian formulir serta pilihan ganda, lengkap dengan batas satu kali putar ulang dan transkrip setelah selesai.')}</p>
       </article>
       <article class="panel about-method-card">
         <h3>02. Reading</h3>
-        <p>${L('3 academic passages and 40 questions (matching paragraphs, True/False/Not Given, one-word completion) in an adjustable dual-pane reader.','3 bacaan akademik dan 40 soal (mencocokkan paragraf, True/False/Not Given, isian satu kata) dalam tata letak dua panel yang dapat diatur.')}</p>
+        <p>${L('3 academic passages and 40 questions (matching paragraphs, True/False/Not Given, one-word completion) in an adjustable dual-pane reader.','3 teks akademik dan 40 soal (mencocokkan paragraf, True/False/Not Given, isian satu kata) dalam tampilan dua panel yang bisa diatur.')}</p>
       </article>
       <article class="panel about-method-card">
         <h3>03. Writing</h3>
-        <p>${L('Task 1 data-table summaries (150 words) and Task 2 argument essays (250 words) checked for prompt relevance, organization, vocabulary fit, and grammar.','Ringkasan tabel data Task 1 (150 kata) dan esai argumen Task 2 (250 kata) yang dievaluasi berdasarkan relevansi, struktur, ketepatan kosakata, dan tata bahasa.')}</p>
+        <p>${L('Task 1 data-table summaries (150 words) and Task 2 argument essays (250 words) checked for prompt relevance, organization, vocabulary fit, and grammar.','Ringkasan tabel data Task 1 (150 kata) dan esai argumen Task 2 (250 kata) yang dievaluasi relevansi, struktur, kosakata, dan grammarnya.')}</p>
       </article>
       <article class="panel about-method-card">
         <h3>04. Speaking</h3>
-        <p>${L('Parts 1 to 3 with cue-card preparation countdowns, live browser Dictate plus local speech fallback, read-only transcripts, and prompt-aware evaluation.','Bagian 1 hingga 3 dengan hitungan mundur persiapan cue-card, dikte langsung di peramban, transkrip tetap, dan penilaian sesuai pertanyaan.')}</p>
+        <p>${L('Parts 1 to 3 with cue-card preparation countdowns, live browser Dictate plus local speech fallback, read-only transcripts, and prompt-aware evaluation.','Part 1 hingga 3 dengan timer persiapan cue-card, dikte langsung di browser, transkrip tetap, serta penilaian yang sesuai pertanyaan.')}</p>
       </article>
     </div>
   </section>
@@ -1159,12 +1166,12 @@ function aboutPage(){
   <section class="panel about-transparency stagger-item" style="--stagger:3" aria-labelledby="about-trust-heading">
     <div>
       <p class="eyebrow">${L('Assessment principles','Prinsip penilaian')}</p>
-      <h2 id="about-trust-heading">${L('Clear boundaries on scores, evidence, and privacy','Batasan jelas pada skor, bukti rekaman, dan privasi')}</h2>
+      <h2 id="about-trust-heading">${L('Clear boundaries on scores, evidence, and privacy','Transparan soal skor, bukti jawaban, dan privasi')}</h2>
     </div>
     <ul class="about-principles-list">
-      <li><strong>${L('Unified IELTS Band &amp; CEFR scale:','Skala Band IELTS &amp; CEFR terpadu:')}</strong> ${L('All four skills and practice criteria report estimates on the IELTS Band scale mapped to CEFR (A2 to C2) so results remain consistent across Full Test, Quick Test, and Single Skill practice.','Keempat bagian dan kriteria latihan menampilkan estimasi pada skala Band IELTS yang dipetakan ke CEFR (A2 hingga C2) agar tetap konsisten di semua mode.')}</li>
-      <li><strong>${L('No inflated grades on silent or off-topic replies:','Tidak ada skor semu untuk jawaban kosong atau melenceng:')}</strong> ${L('Unclear recordings report <em>Insufficient evidence</em> instead of guessing a score, Pronunciation stays honestly marked <em>Not assessed</em>, and off-topic English cannot earn high relevance or development marks.','Rekaman yang tidak jelas dilaporkan sebagai <em>Bukti belum cukup</em>, Pelafalan tetap ditandai <em>Tidak dinilai</em>, dan jawaban di luar topik tidak akan mendapat nilai relevansi tinggi.')}</li>
-      <li><strong>${L('Browser-local privacy:','Privasi lokal di peramban:')}</strong> ${L('Your candidate name is used only on your Result Overview and exported Landscape PDF. Saved history stays inside this browser until you remove it.','Nama peserta hanya dipakai pada Ringkasan Hasil dan Sertifikat PDF. Riwayat tersimpan tetap berada di peramban ini sampai Anda menghapusnya.')}</li>
+      <li><strong>${L('Unified IELTS Band &amp; CEFR scale:','Skala Band IELTS &amp; CEFR terpadu:')}</strong> ${L('All four skills and practice criteria report estimates on the IELTS Band scale mapped to CEFR (A2 to C2) so results remain consistent across Full Test, Quick Test, and Single Skill practice.','Keempat skill menampilkan estimasi di skala Band IELTS dan level CEFR (A2 sampai C2) supaya tetap konsisten di Full test, Quick test, maupun latihan terpisah.')}</li>
+      <li><strong>${L('No inflated grades on silent or off-topic replies:','Tanpa skor semu untuk jawaban kosong atau melenceng:')}</strong> ${L('Unclear recordings report <em>Insufficient evidence</em> instead of guessing a score, Pronunciation stays honestly marked <em>Not assessed</em>, and off-topic English cannot earn high relevance or development marks.','Rekaman yang kurang jelas ditandai <em>Belum cukup bukti</em>, pelafalan tetap ditandai <em>Tidak dinilai</em>, dan jawaban di luar topik tidak akan diberi nilai relevansi tinggi.')}</li>
+      <li><strong>${L('Browser-local privacy:','Privasi lokal di browser:')}</strong> ${L('Your candidate name is used only on your Result Overview and exported Landscape PDF. Saved history stays inside this browser until you remove it.','Namamu hanya dipakai di Ringkasan Hasil dan Sertifikat PDF. Riwayat tersimpan tetap di browser ini sampai kamu menghapusnya sendiri.')}</li>
     </ul>
   </section>`;
 }
@@ -1173,8 +1180,8 @@ function supportPage(){
     <article class="panel support-page-card">
       <div class="support-copy">
         <p class="eyebrow">${L('Support us','Dukung kami')}</p>
-        <h1 id="support-heading">${L('Help grow nexxam further','Bantu pengembangan nexxam lebih jauh')}</h1>
-        <p>${L('Help us develop this web app further by sending your support via the QR code beside this message. Every form of support helps us maintain and improve nexxam for learners everywhere.','Bantu pengembangan web ini lebih jauh dengan memberikan dukungan melalui kode QR di samping. Segala bentuk dukungan akan sangat membantu pengembangan dan pemeliharaan web kami.')}</p>
+        <h1 id="support-heading">${L('Help grow nexxam further','Bantu kembangkan nexxam lebih jauh')}</h1>
+        <p>${L('Help us develop this web app further by sending your support via the QR code beside this message. Every form of support helps us maintain and improve nexxam for learners everywhere.','Bantu pengembangan web ini lebih jauh dengan memberikan dukungan lewat kode QR di samping. Dukungan apa pun sangat berarti untuk menjaga dan terus menyempurnakan nexxam.')}</p>
         <div class="actions">
           ${btn(L('Start practice','Mulai latihan'),'data-go="practice"','primary')}
           ${btn(L('Back to home','Kembali ke beranda'),'data-go="home"','secondary')}
@@ -1182,7 +1189,7 @@ function supportPage(){
       </div>
       <figure class="support-qr-card">
         <img src="public/assets/aistudio/f7a87a20-1ee5-42a1-9c9c-c3da666da632_13f99b54.png" alt="${L('QR code to support nexxam development','Kode QR untuk mendukung pengembangan nexxam')}" width="216" height="216">
-        <figcaption>${L('Scan QR to support development','Pindai QR untuk mendukung pengembangan')}</figcaption>
+        <figcaption>${L('Scan QR to support development','Scan QR untuk mendukung pengembangan')}</figcaption>
       </figure>
     </article>
   </section>`;
@@ -1191,14 +1198,14 @@ function practicePage(){
   const quickTimes=testConfigs.quick.times;
   return `<header class="intro stagger-item" style="--stagger:0"><p class="eyebrow">IELTS Academic</p><h1>${L('Practice','Latihan')}</h1></header>
   <div class="mode-grid">
-    <section class="mode-card spotlight-surface stagger-item" style="--stagger:1"><div><p class="eyebrow">${L('Full test','Tes lengkap')}</p><h2>${L('All four skills.','Keempat bagian.')}</h2><p>${L('One continuous, timed test. Each section locks when you move on.','Satu tes utuh berbatas waktu. Setiap bagian terkunci saat Anda melanjutkan.')}</p>${btn(L('Open full test','Buka tes lengkap')+' <span class="cta-arrow" aria-hidden="true">→</span>','data-go="full"','primary home-cta')}</div>
+    <section class="mode-card spotlight-surface stagger-item" style="--stagger:1"><div><p class="eyebrow">${L('Full test','Full test')}</p><h2>${L('All four skills.','Keempat skill sekaligus.')}</h2><p>${L('One continuous, timed test. Each section locks when you move on.','Satu tes berbatas waktu tanpa jeda. Tiap bagian otomatis terkunci begitu kamu lanjut.')}</p>${btn(L('Open full test','Buka Full test')+' <span class="cta-arrow" aria-hidden="true">→</span>','data-go="full"','primary home-cta')}</div>
     <div class="duration"><strong>2<span>${L('h','j')}</span> 44<span>${L('m','m')}</span></strong><div class="duration-bar" aria-hidden="true">${keys.map(k=>'<i style="flex:'+sections[k].time+'"></i>').join('')}</div>
     <div class="duration-list">${keys.map((k,i)=>'<button type="button" data-skill="'+i+'" data-go="'+k+'">'+sections[k].title+' <b>'+sections[k].time+' '+L('min','mnt')+'</b></button>').join('')}</div></div></section>
-    <section class="mode-card mode-card-quick spotlight-surface stagger-item" style="--stagger:2"><div><p class="eyebrow">${L('Quick test','Tes singkat')}</p><h2>${L('50-minute check.','Simulasi 50 menit.')}</h2><p>${L('Condensed timed mock across all four skills for faster daily practice.','Simulasi ringkas untuk keempat bagian agar latihan harian lebih cepat.')}</p>${btn(L('Start quick test','Mulai tes singkat')+' <span class="cta-arrow" aria-hidden="true">→</span>','data-go="quick"','primary')}</div>
+    <section class="mode-card mode-card-quick spotlight-surface stagger-item" style="--stagger:2"><div><p class="eyebrow">${L('Quick test','Quick test')}</p><h2>${L('50-minute check.','Simulasi 50 menit.')}</h2><p>${L('Condensed timed mock across all four skills for faster daily practice.','Simulasi ringkas untuk keempat skill agar latihan harian terasa lebih ringan.')}</p>${btn(L('Start quick test','Mulai Quick test')+' <span class="cta-arrow" aria-hidden="true">→</span>','data-go="quick"','primary')}</div>
     <div class="duration"><strong>50<span>${L('m','m')}</span></strong><div class="duration-bar" aria-hidden="true">${keys.map(k=>'<i style="flex:'+quickTimes[k]+'"></i>').join('')}</div>
     <div class="duration-list">${keys.map((k,i)=>'<button type="button" data-skill="'+i+'" data-go="quick">'+sections[k].title+' <b>'+quickTimes[k]+' '+L('min','mnt')+'</b></button>').join('')}</div></div></section>
   </div>
-  <section><div class="section-head stagger-item" style="--stagger:2"><h2>${L('Single skills','Bagian terpisah')}</h2><p>${L('Choose one section to practise.','Pilih satu bagian untuk berlatih.')}</p></div><div class="skills">${keys.map((k,i)=>`<button class="skill-card spotlight-surface stagger-item" style="--stagger:${i+2}" data-go="${k}" data-skill-index="${i}"><span class="skill-time">${sections[k].time} ${L('min','mnt')}</span><strong>${sections[k].title}</strong><span class="skill-card-foot"><span>${sectionDetail(k)}</span><span class="skill-card-arrow" aria-hidden="true">→</span></span></button>`).join('')}</div></section>`;
+  <section><div class="section-head stagger-item" style="--stagger:2"><h2>${L('Single skills','Latihan per skill')}</h2><p>${L('Choose one section to practise.','Pilih satu skill untuk latihan terfokus.')}</p></div><div class="skills">${keys.map((k,i)=>`<button class="skill-card spotlight-surface stagger-item" style="--stagger:${i+2}" data-go="${k}" data-skill-index="${i}"><span class="skill-time">${sections[k].time} ${L('min','mnt')}</span><strong>${sections[k].title}</strong><span class="skill-card-foot"><span>${sectionDetail(k)}</span><span class="skill-card-arrow" aria-hidden="true">→</span></span></button>`).join('')}</div></section>`;
 }
 function header(key){
   const back=attemptLockRoute()?'':btn(reviewingFull?L('Results overview','Ringkasan hasil'):L('Back to practice','Kembali ke latihan'),reviewingFull?'data-go="overview"':'data-go="practice"','text-button exam-back');
@@ -1249,19 +1256,19 @@ function listening(){
   const i=currentPart.listening,p=list[i],done=!!state.done.listening;
   const started=done||listeningTrack().started;
   const intro=examView()&&!locked()?`<p class="notice test-instructions">${quickView
-    ?L('Allow up to 50 minutes. The quick test starts when you select Play recording. You may proceed before the timer expires. Previous parts and sections lock as you move on.','Sediakan waktu hingga 50 menit. Tes singkat dimulai saat Anda menekan Putar rekaman. Anda dapat melanjutkan sebelum waktu habis. Bagian sebelumnya terkunci saat Anda berpindah.')
-    :L('Allow up to 2 hours 44 minutes. The full test starts when you select Play recording. You may proceed before the timer expires. Previous parts and sections lock as you move on.','Sediakan waktu hingga 2 jam 44 menit. Tes lengkap dimulai saat Anda menekan Putar rekaman. Anda dapat melanjutkan sebelum waktu habis. Bagian sebelumnya terkunci saat Anda berpindah.')}</p>`:'';
+    ?L('Allow up to 50 minutes. The quick test starts when you select Play recording. You may proceed before the timer expires. Previous parts and sections lock as you move on.','Siapkan waktu sampai 50 menit. Quick test dimulai saat kamu klik Putar rekaman, dan kamu boleh lanjut kapan saja sebelum waktu habis. Bagian sebelumnya otomatis terkunci begitu berpindah.')
+    :L('Allow up to 2 hours 44 minutes. The full test starts when you select Play recording. You may proceed before the timer expires. Previous parts and sections lock as you move on.','Siapkan waktu sekitar 2 jam 44 menit. Full test dimulai saat kamu klik Putar rekaman, dan kamu boleh lanjut kapan saja sebelum waktu habis. Bagian sebelumnya otomatis terkunci begitu berpindah.')}</p>`:'';
   const transcript=done&&p.lines?`<details lang="en"><summary>${L('Read transcript','Baca transkrip')}</summary>${p.lines.map(([speaker,line])=>'<p><strong>'+speaker+'</strong> '+line+'</p>').join('')}</details>`:'';
   return header('listening')+intro+partNav('listening')+
     `<div class="split exam-layout listening-split"><section class="panel sticky exam-source"><p class="eyebrow">${L('Recording','Rekaman')} ${i+1} ${L('of','dari')} ${list.length}</p><h2 lang="en">${p.title}</h2>
     ${p.form?'<p lang="en">'+p.form.introduction+'</p>':''}
-    ${done?`<p class="muted">${L('Review your answers and explanations.','Tinjau jawaban dan pembahasannya.')}</p>`:`<p id="play-warning" class="notice" ${started?'hidden':''}>${L('Select <strong>Play recording</strong> to reveal the questions and start the audio. You can replay it once.','Pilih <strong>Putar rekaman</strong> untuk menampilkan soal dan memutar audio. Rekaman dapat diputar ulang sekali.')}</p><audio id="exam-audio" preload="metadata" src="${p.audio}"></audio>
+    ${done?`<p class="muted">${L('Review your answers and explanations.','Cek jawaban dan pembahasannya di samping.')}</p>`:`<p id="play-warning" class="notice" ${started?'hidden':''}>${L('Select <strong>Play recording</strong> to reveal the questions and start the audio. You can replay it once.','Klik <strong>Putar rekaman</strong> untuk memunculkan soal dan memutar audio. Rekaman cuma bisa diputar ulang sekali.')}</p><audio id="exam-audio" preload="metadata" src="${p.audio}"></audio>
     <div class="player-deck" id="player-deck">
       <div class="player-head"><div class="audio-eq" aria-hidden="true">${eqBars()}</div><span class="audio-time" id="audio-time">0:00 / --:--</span></div>
       <div class="audio-progress" aria-hidden="true"><div class="audio-progress-fill" id="audio-progress-fill"></div></div>
       <div class="player"><div class="actions"><button id="play-audio" class="primary" aria-describedby="play-warning">${L('Play recording','Putar rekaman')}</button><button id="replay-audio" class="secondary" hidden>${L('Replay from start','Putar ulang dari awal')}</button></div><p id="audio-status" role="status"></p></div>
     </div>`}
-    ${transcript}</section><section class="panel exam-work" id="questions-pane">${started?questionPane('listening'):`<div class="waiting"><div class="waiting-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div><h2>${L('Ready when you are','Siap kapan saja')}</h2><p>${L('Start the recording to open the questions.','Putar rekaman untuk membuka daftar soal.')}</p></div>${!examView()||locked()?navigation('listening',false):''}`}</section></div>`;
+    ${transcript}</section><section class="panel exam-work" id="questions-pane">${started?questionPane('listening'):`<div class="waiting"><div class="waiting-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div><h2>${L('Ready when you are','Siap dimulai')}</h2><p>${L('Start the recording to open the questions.','Putar rekaman untuk membuka daftar soal.')}</p></div>${!examView()||locked()?navigation('listening',false):''}`}</section></div>`;
 }
 function reading(){
   const list=activeParts('reading');
@@ -1270,7 +1277,7 @@ function reading(){
   return header('reading')+partNav('reading')+
     `<div class="reading-toolbar" role="region" aria-label="${L('Reading view controls','Pengaturan tampilan bacaan')}">
       <div class="segmented-control" role="group" aria-label="${L('Reading pane layout','Tata letak panel bacaan')}">
-        ${[['split',L('Split view','Tampilan terpisah')],['wide',L('Wide passage','Bacaan lebar')],['stacked',L('Stacked','Bertumpuk')]].map(([id,label])=>`<button type="button" class="${readingPrefs.layout===id?'is-active':''}" data-reading-layout="${id}" aria-pressed="${readingPrefs.layout===id}">${label}</button>`).join('')}
+        ${[['split',L('Split view','Dua panel')],['wide',L('Wide passage','Bacaan lebar')],['stacked',L('Stacked','Susun ke bawah')]].map(([id,label])=>`<button type="button" class="${readingPrefs.layout===id?'is-active':''}" data-reading-layout="${id}" aria-pressed="${readingPrefs.layout===id}">${label}</button>`).join('')}
       </div>
       <div class="reading-toolbar-right">
         <div class="reading-scale-group" role="group" aria-label="${L('Passage text size','Ukuran teks bacaan')}">
@@ -1298,7 +1305,7 @@ function reading(){
 function writing(){
   const indices=examMode()?currentTestConfig().writingTasks:(taskMode<0?[0,1]:[taskMode]);
   const modes=(examView()||attemptLockRoute())?'':`<nav class="parts exam-parts" aria-label="${L('Writing practice modes','Mode latihan Writing')}">${[
-    [L('Full Writing Test','Tes Writing Lengkap'),'writing',-1],['Task 1','writing-task-1',0],['Task 2','writing-task-2',1]
+    [L('Full Writing Test','Full Writing'),'writing',-1],['Task 1','writing-task-1',0],['Task 2','writing-task-2',1]
   ].map(([label,path,mode])=>btn(label,'data-go="'+path+'" '+(mode===taskMode?'aria-current="page"':''))).join('')}</nav>`;
   const fields=indices.map(index=>{
     const task=writingCopy[index];
@@ -1308,13 +1315,13 @@ function writing(){
     const met=count>=minimum;
     return `<section class="write-task panel exam-work"><div class="exam-panel-heading"><h2>${task.label}</h2><p class="muted">${task.minutes} ${L('min','mnt')} · ${minimum} ${L('words minimum','kata minimum')}</p></div>
       <div lang="en"><p>${task.prompt}</p>${task.table||''}</div>
-      <div class="writing-editor-label"><label for="essay${index}">${L('Your response','Jawaban Anda')}</label><small id="words${index}">${count} / ${minimum} ${L('words','kata')}</small></div>
-      <div class="word-meter-wrap"><div class="progress-track" aria-hidden="true"><div class="progress-fill ${met?'is-complete':''}" id="word-bar${index}" style="width:${pct}%"></div></div><span class="word-meter-status ${met?'is-met':''}" id="word-status${index}">${met?L('✓ Target word count met','✓ Target jumlah kata tercapai'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`)}</span></div>
+      <div class="writing-editor-label"><label for="essay${index}">${L('Your response','Jawabanmu')}</label><small id="words${index}">${count} / ${minimum} ${L('words','kata')}</small></div>
+      <div class="word-meter-wrap"><div class="progress-track" aria-hidden="true"><div class="progress-fill ${met?'is-complete':''}" id="word-bar${index}" style="width:${pct}%"></div></div><span class="word-meter-status ${met?'is-met':''}" id="word-status${index}">${met?L('✓ Target word count met','✓ Target jumlah kata terpenuhi'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`)}</span></div>
       <textarea id="essay${index}" data-essay="${index}" maxlength="30000" lang="en"></textarea>
       </section>`;
   }).join('');
   return header('writing')+modes+`<div class="split exam-layout writing-layout"><div class="writing-tasks">${fields}</div>
-    <aside class="panel sticky exam-source"><h2>${L('Submit Writing','Kirim Tulisan')}</h2><p>${examView()?L('The section timer advances the test when time ends.','Pengatur waktu akan melanjutkan sesi saat waktu bagian ini berakhir.'):L('Your feedback will appear in Result Overview.','Umpan balik akan muncul di Ringkasan Hasil.')}</p>
+    <aside class="panel sticky exam-source"><h2>${L('Submit Writing','Kirim Writing')}</h2><p>${examView()?L('The section timer advances the test when time ends.','Timer otomatis memindahkan sesi begitu waktu bagian ini habis.'):L('Your feedback will appear in Result Overview.','Umpan balik bakal muncul di Ringkasan Hasil.')}</p>
     ${btn(examView()?L('Continue to Speaking','Lanjut ke Speaking'):indices.length===1?L('Submit task','Kirim tugas'):L('Submit both tasks','Kirim kedua tugas'),'data-finish="writing"','primary')}</aside></div>`;
 }
 function speaking(){
@@ -1328,10 +1335,10 @@ function speaking(){
       <progress class="speaking-progress" max="${promptsList.length}" value="${index+1}" aria-label="${L('Speaking question progress','Progres pertanyaan Speaking')}"></progress>
       <h2 lang="en">${prompt.text}</h2>
       ${prompt.preparationSeconds?`<p class="cue-instructions" lang="en">${prompt.instruction}</p>`:
-        `<p class="cue-instructions">${L('Read the prompt above, then record your spoken answer below.','Baca pertanyaan di atas, lalu rekam jawaban lisan Anda di bawah.')}</p>`}
+        `<p class="cue-instructions">${L('Read the prompt above, then record your spoken answer below.','Baca pertanyaannya di atas, lalu rekam jawabanmu di bawah.')}</p>`}
     </section>
     <section class="panel response-state speaking-dock exam-work" aria-label="${L('Your speaking response','Rekaman jawaban Speaking')}">
-      <p id="speaking-expired" class="notice" role="status" hidden>${L('Speaking time is up. You can finish with the recording you already made.','Waktu Speaking telah habis. Anda dapat menyelesaikan sesi dengan rekaman yang sudah ada.')}</p>
+      <p id="speaking-expired" class="notice" role="status" hidden>${L('Speaking time is up. You can finish with the recording you already made.','Waktu Speaking sudah habis. Kamu tetap bisa menyelesaikan sesi dengan rekaman yang sudah ada.')}</p>
       <div id="speaking-preparation" class="speaking-preparation" hidden>
         <span>${L('Preparation time','Waktu persiapan')}</span><strong id="preparation-clock" role="timer" aria-label="${L('Preparation time remaining','Sisa waktu persiapan')}">${displayTime(prompt.preparationSeconds||60)}</strong>
         <div class="progress-track prep-track" aria-hidden="true"><div class="progress-fill" id="prep-progress-fill" style="width:100%"></div></div>
@@ -1341,11 +1348,11 @@ function speaking(){
         <div class="speaking-dock-actions">
           ${btn(L('Start recording','Mulai rekam'),'id="record"','primary')}${btn(L('Stop recording','Hentikan rekaman'),'id="stop" hidden','primary')}
           ${btn(L('Try again','Coba lagi'),'id="asr-retry" hidden')}
-          ${btn(L('Skip question','Lewati pertanyaan'),'id="skip-response"','quiet-button')}
+          ${btn(L('Skip question','Lewati soal'),'id="skip-response"','quiet-button')}
         </div>
         <div class="speaking-dock-status">
           <span id="record-status" role="status"></span>
-          <progress id="response-progress" aria-label="${L('Saving your recording','Menyimpan rekaman Anda')}" hidden></progress>
+          <progress id="response-progress" aria-label="${L('Saving your recording','Menyimpan rekamanmu')}" hidden></progress>
           <span id="speaking-mic-hint" class="speaking-mic-hint" hidden></span>
         </div>
         <div id="speaking-record-bar" class="speaking-record-bar" hidden>
@@ -1356,16 +1363,16 @@ function speaking(){
       </div>
       <div id="speaking-live-dictate" class="speaking-live-dictate" hidden aria-live="polite"></div>
       <div id="speaking-device-warning" class="speaking-device-warning" role="alert" hidden>
-        <p class="device-warning-head"><span aria-hidden="true">▲</span> ${L('Device recording check','Pemeriksaan mikrofon perangkat')}</p>
-        <p class="device-warning-copy">${L('We might have issues, or you might have issues with your device’s recording setup. No clear speech was detected after 3 attempts.','Mungkin terdapat kendala pada pengaturan rekaman perangkat Anda. Tidak ada ucapan yang terdengar jelas setelah 3 kali percobaan.')}</p>
+        <p class="device-warning-head"><span aria-hidden="true">▲</span> ${L('Device recording check','Cek mikrofon perangkat')}</p>
+        <p class="device-warning-copy">${L('We might have issues, or you might have issues with your device’s recording setup. No clear speech was detected after 3 attempts.','Sepertinya ada kendala di pengaturan mikrofonmu. Belum ada suara yang terdengar jelas setelah 3 kali coba.')}</p>
         <ul>
-          <li>${L('Make sure your microphone is not muted on your headset or operating system.','Pastikan mikrofon tidak dalam kondisi bisu di headset atau sistem operasi Anda.')}</li>
-          <li>${L('Verify the right input microphone is selected in your browser site permissions.','Periksa apakah perangkat mikrofon yang benar dipilih pada izin situs peramban.')}</li>
-          <li>${L('Speak closer to the microphone, try another headset or browser, or skip this question to continue.','Berbicara lebih dekat ke mikrofon, coba headset atau peramban lain, atau lewati pertanyaan ini untuk melanjutkan.')}</li>
+          <li>${L('Make sure your microphone is not muted on your headset or operating system.','Pastikan mikrofon tidak ke-mute di headset atau pengaturan perangkat.')}</li>
+          <li>${L('Verify the right input microphone is selected in your browser site permissions.','Cek apakah mikrofon yang benar sudah dipilih di izin browser.')}</li>
+          <li>${L('Speak closer to the microphone, try another headset or browser, or skip this question to continue.','Coba bicara lebih dekat ke mikrofon, ganti headset atau browser, atau lewati soal ini dulu.')}</li>
         </ul>
       </div>
       <div id="speaking-playback-wrap" class="speaking-playback-wrap" hidden>
-        <span class="playback-label">${L('Your recording','Rekaman Anda')}</span>
+        <span class="playback-label">${L('Your recording','Rekamanmu')}</span>
         <audio id="speaking-playback" controls preload="metadata"></audio>
       </div>
       <section id="response-review" class="panel-reveal" hidden>
@@ -1625,8 +1632,8 @@ function setHeader(){
 }
 async function cancelAttempt(){
   const ok=await askWebConfirm({
-    title:L('Cancel this timed session?','Batalkan sesi berbatas waktu ini?'),
-    message:L('Unsubmitted responses in this session will be discarded and you will return to Practice.','Jawaban yang belum dikirim dalam sesi ini akan dihapus dan Anda akan kembali ke halaman Latihan.'),
+    title:L('Cancel this timed session?','Batalkan sesi latihan ini?'),
+    message:L('Unsubmitted responses in this session will be discarded and you will return to Practice.','Jawaban yang belum dikirim bakal dihapus dan kamu akan kembali ke halaman Latihan.'),
     confirmLabel:L('Yes, cancel & exit','Ya, batalkan & keluar'),
     cancelLabel:L('Keep working','Lanjut mengerjakan'),
     danger:true
@@ -1809,7 +1816,7 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button||button.disabled)return;
   const data=button.dataset;
-  if(button.id==='theme-toggle'){applyTheme(currentTheme==='dark'?'light':'dark');return;}
+  if(button.id==='theme-toggle'){applyTheme(currentTheme==='dark'?'light':'dark',true);return;}
   if(data.setLang){setLanguage(data.setLang);return;}
   if(expiredSection())return;
   if(['record','retake-response','prepare-response'].includes(button.id)&&Date.now()>=speakingDeadline()){
@@ -1929,7 +1936,7 @@ page.addEventListener('submit',e=>{
   const name=fields.get('participant').trim();
   const referral=fields.get('referral');
   const nameInput=form.elements.participant;
-  nameInput.setCustomValidity(name?'':L('Enter your name.','Masukkan nama Anda.'));
+  nameInput.setCustomValidity(name?'':L('Enter your name.','Tulis namamu dulu ya.'));
   if(!form.reportValidity()||!referralSources.includes(referral))return;
   const profile={name,referral,phone:fields.get('phone').trim(),social:fields.get('social').trim(),
     organization:(fields.get('organization')||'').trim()};
@@ -1977,7 +1984,7 @@ page.addEventListener('input',e=>{
     const wbar=document.getElementById('word-bar'+essay);
     if(wbar){wbar.style.width=pct+'%';wbar.classList.toggle('is-complete',met);}
     const wstatus=document.getElementById('word-status'+essay);
-    if(wstatus){wstatus.classList.toggle('is-met',met);wstatus.textContent=met?L('✓ Target word count met','✓ Target jumlah kata tercapai'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`);}
+    if(wstatus){wstatus.classList.toggle('is-met',met);wstatus.textContent=met?L('✓ Target word count met','✓ Target jumlah kata terpenuhi'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`);}
   }else return;
   save();
 });
