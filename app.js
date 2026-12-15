@@ -525,16 +525,19 @@ function overview(result){
       <div class="result-toolbar-main">
         <div class="result-toolbar-primary">
           ${btn(L('Download Certificate PDF','Unduh Sertifikat PDF'),'data-result-action="pdf"','primary')}
-          ${speakingRetake?btn(L('Retake Speaking','Ulangi Speaking'),'data-result-action="retake-speaking"','secondary'):btn(L('Retake','Ulangi'),'data-result-action="retake"','secondary')}
+          ${speakingRetake?btn(L('Retake Speaking','Ulangi Speaking'),'data-result-action="retake-speaking"','secondary'):btn(L('Practice again','Latihan lagi'),'data-result-action="retake"','secondary')}
         </div>
-        <div class="result-toolbar-links">
-          ${speakingRetake&&view.full?btn(L('Retake ','Ulangi ')+trResultType(result.type),'data-result-action="retake"','quiet-button'):''}
-          ${saved?btn(L('Remove saved','Hapus tersimpan'),'data-result-action="remove"','quiet-button'):btn(L('Save result','Simpan hasil'),'data-result-action="save"','quiet-button')}
-          ${btn(L('Share','Bagikan'),'data-result-action="share"','quiet-button')}
-          ${btn(L('Copy','Salin'),'data-result-action="copy"','quiet-button')}
-          ${btn(L('History','Riwayat'),'data-go="results"','quiet-button')}
-          ${btn(L('Home','Beranda'),'data-go="home"','quiet-button')}
-        </div>
+        <details class="result-more-menu" id="result-more-menu">
+          <summary class="secondary result-more-trigger">${L('More','Lainnya')} <span class="more-caret" aria-hidden="true">▾</span></summary>
+          <div class="result-more-popover" role="menu" aria-label="${L('More result actions','Opsi hasil lainnya')}">
+            ${speakingRetake&&view.full?`<button type="button" class="result-more-item" role="menuitem" data-result-action="retake">${L('Practice again · ','Latihan lagi · ')+safeText(trResultType(result.type))}</button>`:''}
+            <button type="button" class="result-more-item" role="menuitem" data-result-action="${saved?'remove':'save'}">${saved?L('Remove saved result','Hapus dari tersimpan'):L('Save result','Simpan hasil')}</button>
+            <button type="button" class="result-more-item" role="menuitem" data-result-action="share">${L('Share','Bagikan')}</button>
+            <button type="button" class="result-more-item" role="menuitem" data-result-action="copy">${L('Copy summary','Salin ringkasan')}</button>
+            <button type="button" class="result-more-item" role="menuitem" data-go="results">${L('Results history','Riwayat hasil')}</button>
+            <button type="button" class="result-more-item" role="menuitem" data-go="home">${L('Home','Beranda')}</button>
+          </div>
+        </details>
       </div>
       <p id="result-status" class="result-inline-status" role="status">${saved?L('Saved in this browser.','Tersimpan di browser ini.'):''}</p>
     </section>
@@ -558,7 +561,17 @@ function overview(result){
           </section>`;
         }).join('')}</div>
       </div>
-    </details>`;
+    </details>
+    <section class="panel result-bottom-next stagger-item" style="--stagger:4" aria-label="${L('Next step','Langkah berikutnya')}">
+      <div class="result-bottom-copy">
+        <p class="eyebrow">${L('All done','Selesai')}</p>
+        <h2>${L('Ready for your next test?','Mau lanjut latihan berikutnya?')}</h2>
+        <p class="muted">${L('Head back to the Practice hub to choose another Full test, Quick test, or single skill.','Kembali ke halaman Latihan untuk pilih Full test, Quick test, atau skill lainnya.')}</p>
+      </div>
+      <div class="result-bottom-actions">
+        ${btn(L('Next · Choose test','Lanjut · Pilih tes')+' <span class="cta-arrow" aria-hidden="true">→</span>','data-go="practice"','primary home-cta')}
+      </div>
+    </section>`;
 }
 function results(){
   const items=storedResults();
@@ -739,6 +752,7 @@ const configSkillDetail=(mode,key)=>{
   return sectionDetail(key);
 };
 let route='home', fullView=false, quickView=false, reviewingFull=false, activeSingleLock=null;
+let writingDoneStep=false;
 let draft=empty();
 
 let audioCleanup=null, heroGradientCleanup=null;
@@ -1302,27 +1316,67 @@ function reading(){
     </div>`;
 }
 
+function activeWritingTasks(){
+  return examMode()?currentTestConfig().writingTasks:(taskMode<0?[0,1]:[taskMode]);
+}
+function writingTaskPos(indices){
+  if(indices.length<=1)return 0;
+  const raw=examView()?(locked()?full.part:0):(state.positions?.writing||0);
+  return Math.max(0,Math.min(indices.length-1,Number(raw)||0));
+}
+function writingDoneCardHtml(index,count,minimum,hasNext){
+  const met=count>=minimum;
+  if(writingDoneStep){
+    const nextAction=hasNext
+      ?btn(L('Continue to Task 2','Lanjut ke Task 2')+' <span class="cta-arrow" aria-hidden="true">→</span>','id="writing-next-btn" data-writing-next="1"','primary home-cta')
+      :btn((examView()?L('Continue to Speaking','Lanjut ke Speaking'):L('Submit & view results','Kirim & lihat hasil'))+' <span class="cta-arrow" aria-hidden="true">→</span>','id="writing-next-btn" data-finish="writing"','primary home-cta');
+    return `<div class="writing-done-state panel-reveal" role="status">
+        <p class="writing-done-badge"><span aria-hidden="true">✓</span> ${L(`Task ${index+1} done`,`Task ${index+1} selesai`)}</p>
+        <p class="writing-done-count">${count} / ${minimum} ${L('words written','kata tertulis')}${met?'':` · ${L('below suggested minimum','di bawah target minimal')}`}</p>
+        <p class="muted">${hasNext
+          ?L('Your Task 1 response is saved. Continue to Task 2 when you are ready.','Jawaban Task 1 sudah tersimpan. Lanjut ke Task 2 kalau sudah siap.')
+          :(examView()?L('Your Writing section is saved. Continue to Speaking when ready.','Bagian Writing sudah tersimpan. Lanjut ke Speaking kalau sudah siap.'):L('Your Writing task is ready to score. Open Result Overview when ready.','Tulisanmu siap dinilai. Buka Ringkasan Hasil kalau sudah siap.'))}</p>
+      </div>
+      <div class="actions writing-done-actions">
+        ${nextAction}
+        ${btn(L('Edit again','Edit lagi'),'data-writing-edit="1"','quiet-button')}
+      </div>`;
+  }
+  return `<h2>${L(`Finish Task ${index+1}`,`Selesaikan Task ${index+1}`)}</h2>
+    <p>${hasNext
+      ?L('Finish writing this task, then click Done to move on to Task 2.','Selesaikan tulisan untuk task ini dulu, lalu klik Selesai untuk lanjut ke Task 2.')
+      :(examView()?L('Click Done once you finish writing before continuing to Speaking.','Klik Selesai kalau kamu sudah beres menulis sebelum lanjut ke Speaking.'):L('Click Done once you finish writing to review and submit your work.','Klik Selesai kalau tulisanmu sudah beres sebelum dikirim.'))}</p>
+    <div class="actions writing-done-actions">
+      ${btn(L('Done','Selesai'),'id="writing-done-btn" data-writing-done="1"','primary')}
+    </div>`;
+}
 function writing(){
-  const indices=examMode()?currentTestConfig().writingTasks:(taskMode<0?[0,1]:[taskMode]);
+  const indices=activeWritingTasks();
+  const pos=writingTaskPos(indices);
+  const index=indices[pos];
+  const hasNext=pos<indices.length-1;
   const modes=(examView()||attemptLockRoute())?'':`<nav class="parts exam-parts" aria-label="${L('Writing practice modes','Mode latihan Writing')}">${[
     [L('Full Writing Test','Full Writing'),'writing',-1],['Task 1','writing-task-1',0],['Task 2','writing-task-2',1]
   ].map(([label,path,mode])=>btn(label,'data-go="'+path+'" '+(mode===taskMode?'aria-current="page"':''))).join('')}</nav>`;
-  const fields=indices.map(index=>{
-    const task=writingCopy[index];
-    const minimum=PracticeScoring.config.minimumWords[index];
-    const count=words(writingDraft(index));
-    const pct=Math.min(100,Math.round(count/minimum*100));
-    const met=count>=minimum;
-    return `<section class="write-task panel exam-work"><div class="exam-panel-heading"><h2>${task.label}</h2><p class="muted">${task.minutes} ${L('min','mnt')} · ${minimum} ${L('words minimum','kata minimum')}</p></div>
-      <div lang="en"><p>${task.prompt}</p>${task.table||''}</div>
-      <div class="writing-editor-label"><label for="essay${index}">${L('Your response','Jawabanmu')}</label><small id="words${index}">${count} / ${minimum} ${L('words','kata')}</small></div>
-      <div class="word-meter-wrap"><div class="progress-track" aria-hidden="true"><div class="progress-fill ${met?'is-complete':''}" id="word-bar${index}" style="width:${pct}%"></div></div><span class="word-meter-status ${met?'is-met':''}" id="word-status${index}">${met?L('✓ Target word count met','✓ Target jumlah kata terpenuhi'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`)}</span></div>
-      <textarea id="essay${index}" data-essay="${index}" maxlength="30000" lang="en"></textarea>
-      </section>`;
-  }).join('');
-  return header('writing')+modes+`<div class="split exam-layout writing-layout"><div class="writing-tasks">${fields}</div>
-    <aside class="panel sticky exam-source"><h2>${L('Submit Writing','Kirim Writing')}</h2><p>${examView()?L('The section timer advances the test when time ends.','Timer otomatis memindahkan sesi begitu waktu bagian ini habis.'):L('Your feedback will appear in Result Overview.','Umpan balik bakal muncul di Ringkasan Hasil.')}</p>
-    ${btn(examView()?L('Continue to Speaking','Lanjut ke Speaking'):indices.length===1?L('Submit task','Kirim tugas'):L('Submit both tasks','Kirim kedua tugas'),'data-finish="writing"','primary')}</aside></div>`;
+  const taskStepper=indices.length>1
+    ?(examView()
+      ?`<p class="part-indicator">${L('Task','Task')} ${pos+1} ${L('of','dari')} ${indices.length}</p>`
+      :`<nav class="parts exam-parts" aria-label="${L('Choose a writing task','Pilih task Writing')}">${indices.map((taskIdx,i)=>btn('Task '+(taskIdx+1),'data-writing-step="'+i+'" '+(i===pos?'aria-current="step"':''))).join('')}</nav>`)
+    :'';
+  const task=writingCopy[index];
+  const minimum=PracticeScoring.config.minimumWords[index];
+  const count=words(writingDraft(index));
+  const pct=Math.min(100,Math.round(count/minimum*100));
+  const met=count>=minimum;
+  const field=`<section class="write-task panel exam-work ${writingDoneStep?'is-done-locked':''}">
+    <div class="exam-panel-heading"><h2>${task.label}</h2><p class="muted">${task.minutes} ${L('min','mnt')} · ${minimum} ${L('words minimum','kata minimum')}</p></div>
+    <div lang="en"><p>${task.prompt}</p>${task.table||''}</div>
+    <div class="writing-editor-label"><label for="essay${index}">${L('Your response','Jawabanmu')}</label><small id="words${index}">${count} / ${minimum} ${L('words','kata')}</small></div>
+    <div class="word-meter-wrap"><div class="progress-track" aria-hidden="true"><div class="progress-fill ${met?'is-complete':''}" id="word-bar${index}" style="width:${pct}%"></div></div><span class="word-meter-status ${met?'is-met':''}" id="word-status${index}">${met?L('✓ Target word count met','✓ Target jumlah kata terpenuhi'):L(`${minimum-count} words to target`,`Kurang ${minimum-count} kata lagi`)}</span></div>
+    <textarea id="essay${index}" data-essay="${index}" maxlength="30000" lang="en" ${writingDoneStep?'readonly':''}></textarea>
+    </section>`;
+  return header('writing')+modes+taskStepper+`<div class="split exam-layout writing-layout"><div class="writing-tasks">${field}</div>
+    <aside class="panel sticky exam-source" id="writing-done-card">${writingDoneCardHtml(index,count,minimum,hasNext)}</aside></div>`;
 }
 function speaking(){
   const promptsList=activePrompts();
@@ -1517,7 +1571,7 @@ function animateScores(){
 function commitRender(dir){
   if(audioCleanup) audioCleanup();
   if(heroGradientCleanup){heroGradientCleanup();heroGradientCleanup=null;}
-  const previousRoute=route;
+  const previousRoute=route, prevTaskMode=taskMode, prevExamView=examView();
   const expired=catchUp();
   if(expired&&full.status==='finished') history.replaceState(null,'','#overview');
   synchronizeRoute();
@@ -1540,6 +1594,7 @@ function commitRender(dir){
     state=practice;
     route=taskMode>=0?'writing':keys.includes(path)||['practice','about','support','results','overview','full-results'].includes(path)?(path==='full-results'?'overview':path):'home';
   }
+  if(route!==previousRoute||taskMode!==prevTaskMode||examView()!==prevExamView)writingDoneStep=false;
   if(previousRoute==='speaking'&&route!=='speaking'){
     SpeakingPractice.shutdown();
     for(const entries of speakingResponses.values())for(const entry of entries)delete entry.audio;
@@ -1549,6 +1604,7 @@ function commitRender(dir){
   const timerKey=taskMode>=0?path:route;
   const needsStart=(examView()&&!locked()&&!attemptProfiles.has(mode))||
     (!examView()&&!reviewingFull&&sections[route]&&!state.done[route]&&!attemptProfiles.has(taskMode>=0?path:route));
+  if(needsStart)writingDoneStep=false;
   if(!needsStart&&!examView()&&!reviewingFull&&sections[route]&&route!=='listening'&&(!state.done[route]||taskMode>=0)&&!state.timers[timerKey]){
     state.timers[timerKey]=Date.now()+(taskMode<0?sections[route].time:writingCopy[taskMode].minutes)*60000;
     save();
@@ -1639,6 +1695,7 @@ async function cancelAttempt(){
     danger:true
   });
   if(!ok)return;
+  writingDoneStep=false;
   if(audioCleanup)audioCleanup();
   SpeakingPractice.shutdown();
   const singleTarget=activeSingleLock;
@@ -1659,7 +1716,10 @@ async function cancelAttempt(){
     }else{
       if(bank[singleTarget])practice.answers[singleTarget]={};
       if(singleTarget==='listening')delete practice.tracks;
-      if(singleTarget==='writing')practice.essays=['',''];
+      if(singleTarget==='writing'){
+        practice.essays=['',''];
+        if(practice.positions)delete practice.positions.writing;
+      }
       if(singleTarget==='speaking')speakingResponses.delete('single');
     }
     try{sessionStorage.setItem(storageKey,JSON.stringify(practice));}catch{}
@@ -1676,6 +1736,7 @@ async function finish(key){
   const finishBtn=page.querySelector('[data-finish="'+key+'"],#submit-response');
   if(finishBtn)finishBtn.disabled=true;
   try{
+    writingDoneStep=false;
     if(locked()){
       await advanceFullAsync(Date.now());
       history.replaceState(null,'',locked()?'#'+lockedRoute():'#overview');
@@ -1686,8 +1747,10 @@ async function finish(key){
         skills:[await assessmentAsync(state,key,taskMode,'single')],retake:next});
       if(bank[key]){state.done[key]={complete:true};singleResults.set(key,displayedResult);}
       if(key==='writing'){
-        if(taskMode<0)state.essays=['',''];
-        else if(state.writingTaskDrafts)delete state.writingTaskDrafts[taskMode];
+        if(taskMode<0){
+          state.essays=['',''];
+          if(state.positions)delete state.positions.writing;
+        }else if(state.writingTaskDrafts)delete state.writingTaskDrafts[taskMode];
       }
       attemptProfiles.delete(next);
       agreedTargets.delete(next);
@@ -1703,6 +1766,7 @@ async function finish(key){
 }
 function startRetake(next){
   if(attemptLockRoute()||!['full','quick',...keys,...taskRoutes].includes(next))return;
+  writingDoneStep=false;
   attemptProfiles.delete(next);
   agreedTargets.delete(next);
   activeSingleLock=null;
@@ -1812,9 +1876,34 @@ function attachPlayer(){
   audioCleanup=()=>{checkpoint(true);active=false;audio.onloadedmetadata=audio.onplay=audio.onended=audio.ontimeupdate=audio.onpause=null;audio.pause();window.removeEventListener('pagehide',flush);audioCleanup=null;};
   controls();
 }
+function syncWritingDoneState(done){
+  if(route!=='writing')return;
+  writingDoneStep=done;
+  const indices=activeWritingTasks();
+  const pos=writingTaskPos(indices);
+  const index=indices[pos];
+  const hasNext=pos<indices.length-1;
+  const count=words(writingDraft(index));
+  const minimum=PracticeScoring.config.minimumWords[index];
+  const card=document.getElementById('writing-done-card');
+  const taskCard=page.querySelector('.write-task');
+  const textarea=document.getElementById('essay'+index);
+  if(taskCard)taskCard.classList.toggle('is-done-locked',done);
+  if(textarea)textarea.readOnly=done;
+  if(card)card.innerHTML=writingDoneCardHtml(index,count,minimum,hasNext);
+  if(done){
+    const nextBtn=document.getElementById('writing-next-btn');
+    if(nextBtn)nextBtn.focus({preventScroll:false});
+  }else if(textarea){
+    textarea.focus();
+  }
+}
 document.addEventListener('click',e=>{
+  const moreMenu=document.getElementById('result-more-menu');
+  if(moreMenu&&moreMenu.open&&!e.target.closest('#result-more-menu'))moreMenu.open=false;
   const button=e.target.closest('button');
   if(!button||button.disabled)return;
+  if(moreMenu&&moreMenu.open&&button.closest('#result-more-menu'))moreMenu.open=false;
   const data=button.dataset;
   if(button.id==='theme-toggle'){applyTheme(currentTheme==='dark'?'light':'dark',true);return;}
   if(data.setLang){setLanguage(data.setLang);return;}
@@ -1825,6 +1914,33 @@ document.addEventListener('click',e=>{
   }
   if(data.agree){agreedTargets.add(data.agree);render();return;}
   if(data.unagree){agreedTargets.delete(data.unagree);render();return;}
+  if(data.writingDone){syncWritingDoneState(true);return;}
+  if(data.writingEdit){syncWritingDoneState(false);return;}
+  if(data.writingNext){
+    const indices=activeWritingTasks();
+    const nextPos=Math.min(indices.length-1,writingTaskPos(indices)+1);
+    writingDoneStep=false;
+    if(examView()){
+      if(locked()){full.part=nextPos;saveFull();}
+    }else{
+      state.positions??={};
+      state.positions.writing=nextPos;
+      save();
+    }
+    render();
+    return;
+  }
+  if(data.writingStep!==undefined){
+    const indices=activeWritingTasks();
+    const targetPos=Math.max(0,Math.min(indices.length-1,Number(data.writingStep)||0));
+    if(examView()||targetPos===writingTaskPos(indices))return;
+    writingDoneStep=false;
+    state.positions??={};
+    state.positions.writing=targetPos;
+    save();
+    render();
+    return;
+  }
   if(data.sampleCheck){
     if(typeof sampleQuizState.choice==='number'){
       sampleQuizState.checked=true;
@@ -1927,6 +2043,15 @@ document.addEventListener('click',e=>{
   else if(button.id==='submit-response')SpeakingPractice.advance();
   else if(button.id==='retake-response')SpeakingPractice.retake();
   else if(button.id==='skip-response')SpeakingPractice.advance(true);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const moreMenu=document.getElementById('result-more-menu');
+    if(moreMenu&&moreMenu.open){
+      moreMenu.open=false;
+      moreMenu.querySelector('summary')?.focus();
+    }
+  }
 });
 page.addEventListener('submit',e=>{
   if(e.target.id!=='attempt-start')return;
